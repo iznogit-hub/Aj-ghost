@@ -8,9 +8,11 @@ import { ExampleBanner } from "@/components/pseo/ExampleBanner";
 import { JsonLd } from "@/components/pseo/JsonLd";
 import { PageShell } from "@/components/pseo/PageShell";
 import { PostCard, formatDate } from "@/components/pseo/PostCard";
+import { PreviewHeldBanner } from "@/components/pseo/PreviewHeldBanner";
 import { ShareBar } from "@/components/pseo/ShareBar";
 import { AUTHOR_NAME } from "@/lib/books";
 import { getPost, publishedPosts, relatedPosts } from "@/lib/content/load";
+import { PREVIEW_HELD_STATUS } from "@/lib/content/preview-hold";
 import { postJsonLd } from "@/lib/content/schema";
 import { readingMinutes } from "@/lib/content/text";
 
@@ -23,6 +25,7 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
     const post = getPost(params.slug);
     if (!post) return { title: "Not found", robots: { index: false, follow: false } };
+    const held = post.status === PREVIEW_HELD_STATUS;
     return {
         title: post.title,
         description: post.metaDescription,
@@ -37,7 +40,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
             type: "article",
             url: post.route,
             siteName: AUTHOR_NAME,
-            publishedTime: post.publishDate,
+            ...(held ? {} : { publishedTime: post.publishDate }),
             authors: [post.author],
             tags: post.tags,
             section: post.category,
@@ -49,19 +52,21 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
             description: post.social.shortFormHook || post.metaDescription,
             images: post.ogImage ? [post.ogImage] : undefined,
         },
-        robots: { index: true, follow: true },
+        robots: held ? { index: false, follow: false } : { index: true, follow: true },
     };
 }
 
 export default async function BlogPostPage({ params }: { params: { slug: string } }) {
     const post = getPost(params.slug);
     if (!post) notFound();
+    const held = post.status === PREVIEW_HELD_STATUS;
     const related = relatedPosts(post);
 
     return (
         <PageShell currentPath={post.route} width="narrow">
             <JsonLd data={postJsonLd(post)} />
             {post.example ? <ExampleBanner kind="post" /> : null}
+            {held ? <PreviewHeldBanner /> : null}
             <Breadcrumbs
                 items={[
                     { label: "Home", href: "/" },
@@ -76,7 +81,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
             <h1 className="mt-3 font-serif text-4xl leading-tight text-white sm:text-5xl">{post.title}</h1>
             <p className="mt-4 text-lg leading-relaxed text-white/70">{post.hook}</p>
             <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-white/40">
-                <time dateTime={post.publishDate}>{formatDate(post.publishDate)}</time>
+                {held ? <span>Draft preview</span> : <time dateTime={post.publishDate}>{formatDate(post.publishDate)}</time>}
                 <span> · {post.author} · {readingMinutes(post.wordCount)} min</span>
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -86,7 +91,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
                     </Link>
                 ))}
             </div>
-            <ShareBar path={post.route} text={post.social.shortFormHook} />
+            {held ? null : <ShareBar path={post.route} text={post.social.shortFormHook} />}
             <div className="font-reading">
                 <MDXRemote source={post.body} components={blogMdxComponents} />
             </div>

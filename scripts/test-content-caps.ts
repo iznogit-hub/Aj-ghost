@@ -5,8 +5,12 @@ import {
     DIGITAL_ASCENT_ARC_URL,
     FORBIDDEN_ASIN,
     FRACTURED_GROUND_KINDLE_URL,
+    FRACTURED_GROUND_REVIEW_URL,
     HUNTED_BOOKFUNNEL_URL,
+    HUNTED_REVIEW_URL,
+    isAllowedAmazonUrl,
 } from "@/lib/books";
+import { PREVIEW_HELD_STATUS } from "@/lib/content/preview-hold";
 import { geoCatalog, pickGeoHint } from "@/lib/content/geo";
 import { publicPaths } from "@/lib/content/paths";
 import { isLive } from "@/lib/content/text";
@@ -245,6 +249,72 @@ const taintedJson = JSON.parse(fs.readFileSync(taintedFile, "utf8"));
 taintedJson.note = FORBIDDEN_ASIN;
 fs.writeFileSync(taintedFile, JSON.stringify(taintedJson));
 check("forbidden ASIN fails validation", validateContent(readContent(tainted)).some((error) => error.includes(FORBIDDEN_ASIN)));
+
+check("HUNTED review link allowed", isAllowedAmazonUrl(HUNTED_REVIEW_URL));
+check("FRACTURED GROUND review link allowed", isAllowedAmazonUrl(FRACTURED_GROUND_REVIEW_URL));
+check("retired ASIN review link blocked", !isAllowedAmazonUrl(`https://www.amazon.com/review/create-review?asin=${FORBIDDEN_ASIN}`));
+check("tracked review link blocked", !isAllowedAmazonUrl(`${FRACTURED_GROUND_REVIEW_URL}&utm_source=site`));
+
+const oxblood = real.posts.find((post) => post.slug === "digital-ascent-oxblood-signal");
+check("oxblood post is held", oxblood?.status === PREVIEW_HELD_STATUS && oxblood.publishAt === "2099-12-31T00:00:00Z");
+check("oxblood hidden with no preview env", !isLive(oxblood!, new Date("2100-01-01T00:00:00Z")));
+const savedEnv = process.env.VERCEL_ENV;
+const savedFlag = process.env.PSEO_PREVIEW_HELD;
+try {
+    process.env.VERCEL_ENV = "production";
+    delete process.env.PSEO_PREVIEW_HELD;
+    check("oxblood stays offline in production after the held date", !isLive(oxblood!, new Date("2100-01-01T00:00:00Z")));
+    process.env.PSEO_PREVIEW_HELD = "1";
+    check("preview flag cannot override production", !isLive(oxblood!, new Date("2026-12-01T00:00:00Z")));
+    process.env.VERCEL_ENV = "preview";
+    delete process.env.PSEO_PREVIEW_HELD;
+    check("oxblood is visible on a preview build", isLive(oxblood!, new Date("2026-12-01T00:00:00Z")));
+    check("preview sitemap still omits the held post", !publicPaths(real, new Date("2026-12-01T00:00:00Z")).some((item) => item.path.includes("oxblood-signal")));
+    check("preview sitemap omits the series landing", !publicPaths(real, new Date("2026-12-01T00:00:00Z")).some((item) => item.path === "/digital-ascent/"));
+} finally {
+    if (savedEnv === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = savedEnv;
+    if (savedFlag === undefined) delete process.env.PSEO_PREVIEW_HELD;
+    else process.env.PSEO_PREVIEW_HELD = savedFlag;
+}
+
+const pageSrc = fs.readFileSync(path.join(repo, "src/app/digital-ascent/page.tsx"), "utf8");
+const postSrc = fs.readFileSync(path.join(repo, "content/blog/digital-ascent-oxblood-signal.mdx"), "utf8");
+for (const [label, text] of [["landing", pageSrc], ["essay", postSrc]] as const) {
+    for (const needle of [
+        FORBIDDEN_ASIN,
+        "Book Two",
+        "Book One",
+        "Book 1",
+        "coming soon",
+        "Coming soon",
+        "Dec 15",
+        "December 15",
+        "I'M IN",
+        "I'm in",
+        "{$",
+        "[TEST]",
+        "Grok",
+        "Nazarick",
+        "Netherfiend",
+        "Swytch",
+        "utm_",
+        "art/header.jpg",
+        "\u2014",
+        "\u2013",
+    ]) {
+        check(`${label} omits ${JSON.stringify(needle)}`, !text.includes(needle));
+    }
+    check(`${label} keeps the three HUNTED lines`, [
+        "The envelope sat on the passenger seat. Accusing me. Taunting me.",
+        "Why didn't I remember getting it?",
+        "And I didn't remember any of it.",
+    ].every((line) => text.includes(line)));
+}
+check("essay links the untracked BookSprout ARC", postSrc.includes(DIGITAL_ASCENT_ARC_URL) && !postSrc.includes(`${DIGITAL_ASCENT_ARC_URL}?`));
+check("essay links HUNTED on BookFunnel", postSrc.includes(HUNTED_BOOKFUNNEL_URL));
+check("essay links FRACTURED GROUND on Kindle", postSrc.includes(FRACTURED_GROUND_KINDLE_URL));
+check("landing uses the book constants", ["DIGITAL_ASCENT_ARC_URL", "HUNTED_BOOKFUNNEL_URL", "FRACTURED_GROUND_KINDLE_URL", "HUNTED_REVIEW_URL", "FRACTURED_GROUND_REVIEW_URL"].every((name) => pageSrc.includes(name)));
 
 if (failed) {
     console.error(`\n${failed} check(s) failed.`);
