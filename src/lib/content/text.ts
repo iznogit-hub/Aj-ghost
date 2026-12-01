@@ -1,3 +1,4 @@
+import { PREVIEW_HELD_STATUS, previewHeldVisible } from "@/lib/content/preview-hold";
 import { utcDay } from "@/lib/site";
 
 export const MONTHLY_CAP = 50;
@@ -34,6 +35,7 @@ export function isLive(
     now: Date,
 ): boolean {
     if (isWithheld(item.status)) return false;
+    if (item.status === PREVIEW_HELD_STATUS) return previewHeldVisible();
     if (item.publishAt) {
         const instant = Date.parse(item.publishAt);
         if (!Number.isNaN(instant)) return instant <= now.getTime();

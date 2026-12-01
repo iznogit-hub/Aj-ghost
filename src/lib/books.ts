@@ -26,6 +26,8 @@ export const PHANTOM_ORCHESTRA_URL = "https://buy.bookfunnel.com/2rlreacidw";
 export const WOMAN_BEHIND_THE_WALLS_URL = "https://dl.bookfunnel.com/amneue6hks";
 export const DIGITAL_ASCENT_ARC_URL =
     "https://booksprout.co/reviewer/review-copy/view/333083/digital-ascent-book-three-in-the-ryan-kane-series";
+export const HUNTED_REVIEW_URL = "https://www.amazon.com/review/create-review?asin=B0H9V75G1M";
+export const FRACTURED_GROUND_REVIEW_URL = "https://www.amazon.com/review/create-review?asin=B0H9SXX81F";
 
 /** Retired ASIN. Must never appear in content, metadata, or new links. */
 export const FORBIDDEN_ASIN = "B0HJS668XN";
@@ -51,10 +53,31 @@ export function bareUrl(url: string): string {
     return url.replace(/[),.;]+$/, "").split("?")[0].replace(/\/$/, "");
 }
 
+const ALLOWED_REVIEW_ASINS = new Set(["B0H9V75G1M", "B0H9SXX81F"]);
+
+/** Untracked Amazon review links for HUNTED and FRACTURED GROUND only. Digital Ascent has none. */
+export function isAllowedReviewUrl(url: string): boolean {
+    try {
+        const parsed = new URL(url);
+        const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+        if (parsed.protocol !== "https:" || host !== "amazon.com") return false;
+        if (parsed.pathname.replace(/\/$/, "") !== "/review/create-review") return false;
+        const keys = [...parsed.searchParams.keys()];
+        if (keys.length !== 1 || keys[0] !== "asin") return false;
+        const asin = (parsed.searchParams.get("asin") || "").toUpperCase();
+        if (!asin || asin === FORBIDDEN_ASIN) return false;
+        return ALLOWED_REVIEW_ASINS.has(asin);
+    } catch {
+        return false;
+    }
+}
+
 export function isAllowedAmazonUrl(url: string): boolean {
+    if (url.toUpperCase().includes(FORBIDDEN_ASIN)) return false;
     const bare = bareUrl(url);
     if (bare.toUpperCase().includes(FORBIDDEN_ASIN)) return false;
-    return ALLOWED_AMAZON_URLS.has(bare);
+    if (ALLOWED_AMAZON_URLS.has(bare)) return true;
+    return isAllowedReviewUrl(url);
 }
 
 export function isAllowedPartnerPickUrl(url: string): boolean {

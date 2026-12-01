@@ -1,3 +1,4 @@
+import { PREVIEW_HELD_STATUS } from "@/lib/content/preview-hold";
 import { siteUrl } from "@/lib/site";
 import { isLive } from "@/lib/content/text";
 import { stateBySlug } from "@/lib/content/states";
@@ -20,7 +21,7 @@ export function sitemapChunkSize(): number {
 /** Indexable URLs. Withheld and future-dated items are omitted. */
 export function publicPaths(index: ContentIndex, now: Date): PublicPath[] {
     const landings = index.landings.filter((page) => isLive(page, now));
-    const posts = index.posts.filter((post) => isLive(post, now));
+    const posts = index.posts.filter((post) => isLive(post, now) && post.status !== PREVIEW_HELD_STATUS);
     const books = index.microbooks.filter((book) => isLive(book, now));
     const paths: PublicPath[] = [
         { path: "/", lastModified: newest([...landings, ...posts, ...books].map((item) => item.publishDate), now), changeFrequency: "weekly", priority: 1 },
