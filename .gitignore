@@ -31,6 +31,11 @@ yarn-error.log*
 
 # env files (can opt-in for commiting if needed)
 .env*
+!.env.example
+
+# firebase functions build output
+/functions/node_modules/
+/functions/lib/
 
 # vercel
 .vercel
