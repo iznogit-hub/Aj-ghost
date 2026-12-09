@@ -18,6 +18,7 @@ import {
 
 import BrandLogo from "@/components/BrandLogo";
 import Button from "@/components/Button";
+import StoreNavLinks from "@/components/store/StoreNavLinks";
 
 const AMAZON_AUTHOR_STORE = "https://www.amazon.com/stores/AJ-Ghost/author/B0HD9D7DRD?ref=ap_rdr&shoppingPortalEnabled=true&ccs_id=5eb73e49-2101-4a5f-b36a-2acfe6ae4c07";
 
@@ -90,6 +91,7 @@ export default function Navbar() {
                                         </span>
                                     </a>
                                 ))}
+                                <StoreNavLinks placement="desktop" />
                             </nav>
                         </div>
 
@@ -164,6 +166,7 @@ export default function Navbar() {
                                             {link.label}
                                         </a>
                                     ))}
+                                    <StoreNavLinks placement="mobile" onNavigate={() => setIsOpen(false)} />
                                     <div className="grid grid-cols-2 gap-4 mt-2">
                                         <a href="/#books" onClick={() => setIsOpen(false)}>
                                             <Button variant="secondary" className="w-full justify-center text-xs">
