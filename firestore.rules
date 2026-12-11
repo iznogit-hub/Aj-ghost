@@ -1,0 +1,171 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: books
+    // Document ID: slug (hunted, fractured-ground, digital-ascent, …)
+    // Public fields when active == true. No client writes.
+    // Paid BookFunnel URLs must NOT be stored here. They belong in bookPrivate.
+    // The free HUNTED link may be stored here because it is already public.
+    // Fields: title, slug, description, coverUrl, coverAlt, coverTitle, formats,
+    //   badge, priceCents, currency, active, offer, bookfunnelUrl, amazonUrl,
+    //   retailerUrl, retailerUrlField, releaseDate, releaseTimeZone, actionLabel,
+    //   series, seriesLabel, seriesOrder, sample.
+    //
+    // Collection: bookPrivate
+    // Document ID: book slug
+    // Admin only. Field bookfunnelUrl is the paid delivery link.
+    //
+    // Collection: users
+    // Document ID: request.auth.uid
+    // Fields: displayName, email, photoURL, isAnonymous, providers, createdAt, updatedAt
+    // Owner read/write. No role field.
+    //
+    // Collection: users/{uid}/library
+    // Document ID: hunted
+    // A signed-in reader may record the free HUNTED download only.
+    //
+    // Collection: orders
+    // Written only by Cloud Functions (admin SDK). Owner may read.
+    // status, amounts, and fulfillment are not client-writable.
+    //
+    // Collection: waitlist
+    // Document ID: {uid}_{bookId}
+    // Signed-in readers (including anonymous guests) may save an email
+    // for a book that is active and still before releaseDate.
+    //
+    // ===============================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function emailMatchesAuth(data) {
+      return request.auth.token.email == null
+        ? data.email == ""
+        : data.email == request.auth.token.email;
+    }
+
+    function isValidEmail(value) {
+      return value is string
+        && value.size() >= 6
+        && value.size() <= 320
+        && value.matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasOnly(["displayName", "email", "photoURL", "isAnonymous", "providers", "createdAt", "updatedAt"])
+        && data.displayName is string
+        && data.displayName.size() <= 80
+        && data.email is string
+        && data.email.size() <= 320
+        && (data.email == "" || isValidEmail(data.email))
+        && data.photoURL is string
+        && data.photoURL.size() <= 2048
+        && (data.photoURL == "" || data.photoURL.matches("^https://.*"))
+        && data.isAnonymous is bool
+        && data.isAnonymous == (request.auth.token.firebase.sign_in_provider == "anonymous")
+        && emailMatchesAuth(data)
+        && data.providers is list
+        && data.providers.size() <= 4
+        && data.providers.hasOnly(["password", "google.com", "anonymous", "emailLink"])
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLibrary(data) {
+      return data.keys().hasOnly(["bookId", "title", "source", "createdAt"])
+        && data.bookId == "hunted"
+        && data.title == "HUNTED"
+        && data.source == "bookfunnel"
+        && data.createdAt is timestamp;
+    }
+
+    function bookPath(bookId) {
+      return /databases/$(database)/documents/books/$(bookId);
+    }
+
+    function isPreReleaseBook(bookId) {
+      return bookId is string
+        && bookId.matches("^[a-z0-9-]{1,64}$")
+        && exists(bookPath(bookId))
+        && get(bookPath(bookId)).data.active == true
+        && get(bookPath(bookId)).data.releaseDate is timestamp
+        && get(bookPath(bookId)).data.releaseDate > request.time;
+    }
+
+    function isValidWaitlist(data) {
+      return data.keys().hasOnly(["bookId", "email", "uid", "createdAt"])
+        && data.bookId is string
+        && data.bookId.matches("^[a-z0-9-]{1,64}$")
+        && isValidEmail(data.email)
+        && data.uid == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    match /books/{bookId} {
+      allow read: if resource.data.active == true;
+      allow create, update, delete: if false;
+    }
+
+    match /bookPrivate/{bookId} {
+      allow read, write: if false;
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && isValidUser(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidUser(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+
+      match /library/{bookId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && bookId == "hunted"
+          && isValidLibrary(request.resource.data)
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    match /orders/{orderId} {
+      allow read: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow create, update, delete: if false;
+    }
+
+    match /waitlist/{entryId} {
+      allow read: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidWaitlist(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && entryId == request.auth.uid + "_" + request.resource.data.bookId
+        && isPreReleaseBook(request.resource.data.bookId);
+      allow update: if isSignedIn()
+        && isValidWaitlist(request.resource.data)
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.bookId == resource.data.bookId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["email"])
+        && isPreReleaseBook(resource.data.bookId);
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
