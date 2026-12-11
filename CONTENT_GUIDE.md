@@ -98,6 +98,10 @@ The cap counts every landing file and every blog file with a `publish_date`, inc
 
 `PSEO_NOW=2026-12-01` previews the schedule locally. It is ignored when `VERCEL_ENV=production`.
 
+`preview_held` is available for a future draft that must be reviewable on a pull request preview and stay off production. It renders only when `VERCEL_ENV=preview`, or when `PSEO_PREVIEW_HELD=1` on a build that is not production. `VERCEL_ENV=production` never serves that status. While a file is `preview_held` it stays out of the sitemap and the RSS feed.
+
+`/digital-ascent/` and `/blog/digital-ascent-oxblood-signal/` are published. The essay is `status: published` with `publish_at` `2026-12-11T16:00:00Z`. The landing is a normal indexable page, included in the sitemap. The essay is included in the sitemap and the RSS feed once that instant has passed.
+
 ## How a content agent adds a page
 
 1. Prefer `npm run import:plan` (dry run) against `plans/month-1.json` or a newer plan with the same keys.

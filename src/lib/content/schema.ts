@@ -1,4 +1,5 @@
 import { AUTHOR_NAME, HUNTED_BOOKFUNNEL_URL, HUNTED_TITLE, SERIES_NAME } from "@/lib/books";
+import { PREVIEW_HELD_STATUS } from "@/lib/content/preview-hold";
 import { siteUrl } from "@/lib/site";
 import type { BlogPost, LandingPage, MicroBook } from "@/lib/content/types";
 
@@ -95,8 +96,9 @@ export function postJsonLd(post: BlogPost) {
                 "@id": `${url}#article`,
                 headline: post.title,
                 description: post.metaDescription,
-                datePublished: post.publishDate,
-                dateModified: post.publishDate,
+                ...(post.status === PREVIEW_HELD_STATUS
+                    ? {}
+                    : { datePublished: post.publishDate, dateModified: post.publishDate }),
                 articleSection: post.category,
                 keywords: post.tags.join(", "),
                 author: { "@type": "Person", name: post.author, url: base },

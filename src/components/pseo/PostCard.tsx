@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PREVIEW_HELD_STATUS } from "@/lib/content/preview-hold";
 import type { BlogPost } from "@/lib/content/types";
 import { readingMinutes } from "@/lib/content/text";
 
@@ -8,7 +9,7 @@ export function PostCard({ post }: { post: BlogPost }) {
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-[0.16em] text-gold-400/80">
                         <Link href={`/blog/category/${post.categorySlug}/`} className="hover:text-gold-200">{post.category}</Link>
                 <span aria-hidden="true">·</span>
-                <time dateTime={post.publishDate}>{formatDate(post.publishDate)}</time>
+                {post.status === PREVIEW_HELD_STATUS ? <span>Draft preview</span> : <time dateTime={post.publishDate}>{formatDate(post.publishDate)}</time>}
                 <span aria-hidden="true">·</span>
                 <span>{readingMinutes(post.wordCount)} min</span>
                 {post.example ? <span className="rounded-full border border-gold-400/30 px-2 py-0.5 text-gold-200">Example</span> : null}
