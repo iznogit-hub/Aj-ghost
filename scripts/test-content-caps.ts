@@ -186,7 +186,7 @@ check("Nov 21 includes San Antonio, the fellow-authors essay, Last Run, and the 
     "/free-reads/last-run/",
     "/free-thriller/texas/",
 ].every((route) => nov21.includes(route)));
-check("sitemap paths are only known routes", live.every((route) => route === "/" || route.startsWith("/free-") || route.startsWith("/blog") || route === "/contact/"));
+check("sitemap paths are only known routes", live.every((route) => route === "/" || route === "/digital-ascent/" || route.startsWith("/free-") || route.startsWith("/blog") || route === "/contact/"));
 
 check("draft_planned stays offline", !isLive({ publishDate: "2020-01-01", publishAt: "2020-01-01T00:00:00Z", status: "draft_planned" }, new Date("2026-11-18T00:00:00Z")));
 check("scheduled past date is live", isLive({ publishDate: "2026-11-10", publishAt: "2026-11-10T15:00:00Z", status: "scheduled" }, new Date("2026-11-18T00:00:00Z")));
@@ -256,21 +256,24 @@ check("retired ASIN review link blocked", !isAllowedAmazonUrl(`https://www.amazo
 check("tracked review link blocked", !isAllowedAmazonUrl(`${FRACTURED_GROUND_REVIEW_URL}&utm_source=site`));
 
 const oxblood = real.posts.find((post) => post.slug === "digital-ascent-oxblood-signal");
-check("oxblood post is held", oxblood?.status === PREVIEW_HELD_STATUS && oxblood.publishAt === "2099-12-31T00:00:00Z");
-check("oxblood hidden with no preview env", !isLive(oxblood!, new Date("2100-01-01T00:00:00Z")));
+check("oxblood post is published", oxblood?.status === "published" && oxblood.publishDate === "2026-12-11" && oxblood.publishAt === "2026-12-11T16:00:00Z");
+check("oxblood is live at its publish instant", isLive(oxblood!, new Date("2026-12-11T16:00:00Z")));
+check("oxblood is not live before its publish instant", !isLive(oxblood!, new Date("2026-12-11T15:59:59Z")));
+const publishedPaths = publicPaths(real, new Date("2026-12-11T16:30:00Z")).map((item) => item.path);
+check("sitemap includes the oxblood essay", publishedPaths.includes("/blog/digital-ascent-oxblood-signal/"));
+check("sitemap includes the series landing", publishedPaths.includes("/digital-ascent/"));
 const savedEnv = process.env.VERCEL_ENV;
 const savedFlag = process.env.PSEO_PREVIEW_HELD;
 try {
+    const held = { publishDate: "2020-01-01", publishAt: "2020-01-01T00:00:00Z", status: PREVIEW_HELD_STATUS };
     process.env.VERCEL_ENV = "production";
     delete process.env.PSEO_PREVIEW_HELD;
-    check("oxblood stays offline in production after the held date", !isLive(oxblood!, new Date("2100-01-01T00:00:00Z")));
+    check("preview_held stays offline in production", !isLive(held, new Date("2100-01-01T00:00:00Z")));
     process.env.PSEO_PREVIEW_HELD = "1";
-    check("preview flag cannot override production", !isLive(oxblood!, new Date("2026-12-01T00:00:00Z")));
+    check("preview flag cannot override production", !isLive(held, new Date("2026-12-11T16:00:00Z")));
     process.env.VERCEL_ENV = "preview";
     delete process.env.PSEO_PREVIEW_HELD;
-    check("oxblood is visible on a preview build", isLive(oxblood!, new Date("2026-12-01T00:00:00Z")));
-    check("preview sitemap still omits the held post", !publicPaths(real, new Date("2026-12-01T00:00:00Z")).some((item) => item.path.includes("oxblood-signal")));
-    check("preview sitemap omits the series landing", !publicPaths(real, new Date("2026-12-01T00:00:00Z")).some((item) => item.path === "/digital-ascent/"));
+    check("preview_held is visible on a preview build", isLive(held, new Date("2026-12-01T00:00:00Z")));
 } finally {
     if (savedEnv === undefined) delete process.env.VERCEL_ENV;
     else process.env.VERCEL_ENV = savedEnv;

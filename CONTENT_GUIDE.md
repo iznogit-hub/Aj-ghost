@@ -98,12 +98,9 @@ The cap counts every landing file and every blog file with a `publish_date`, inc
 
 `PSEO_NOW=2026-12-01` previews the schedule locally. It is ignored when `VERCEL_ENV=production`.
 
-`preview_held` is a third state, for a draft that must be reviewable on a pull request preview and must stay off production even if the branch is merged by mistake. It renders only when `VERCEL_ENV=preview`, or when `PSEO_PREVIEW_HELD=1` on a build that is not production. `VERCEL_ENV=production` never serves it. The daily cron rebuild cannot release it. These files also keep `publish_date` / `publish_at` at `2099-12-31`, which is a lock, not a send time. They are omitted from the sitemap and the RSS feed while held. A merge by itself does not publish them.
+`preview_held` is available for a future draft that must be reviewable on a pull request preview and stay off production. It renders only when `VERCEL_ENV=preview`, or when `PSEO_PREVIEW_HELD=1` on a build that is not production. `VERCEL_ENV=production` never serves that status. While a file is `preview_held` it stays out of the sitemap and the RSS feed.
 
-To publish the Oxblood Signal drafts for real, in one change:
-
-1. In `content/blog/digital-ascent-oxblood-signal.mdx`, set `status` to `scheduled` and replace both `publish_date` and `publish_at`. Leaving `2099-12-31` in place still keeps the essay offline after the status change.
-2. In `src/app/digital-ascent/page.tsx`, remove the `previewHeldVisible()` guard that calls `notFound()`. That guard is what keeps the landing dark on production. Also change `robots` from `noindex, nofollow` to indexable. The landing is not a city JSON file, so the blog status does not publish it.
+`/digital-ascent/` and `/blog/digital-ascent-oxblood-signal/` are published. The essay is `status: published` with `publish_at` `2026-12-11T16:00:00Z`. The landing is a normal indexable page, included in the sitemap. The essay is included in the sitemap and the RSS feed once that instant has passed.
 
 ## How a content agent adds a page
 

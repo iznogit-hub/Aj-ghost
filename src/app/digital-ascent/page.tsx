@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { Barlow_Condensed, Bitter, Martian_Mono } from "next/font/google";
 import { Breadcrumbs } from "@/components/pseo/Breadcrumbs";
 import { JsonLd } from "@/components/pseo/JsonLd";
 import { PageShell } from "@/components/pseo/PageShell";
-import { PreviewHeldBanner } from "@/components/pseo/PreviewHeldBanner";
 import {
     AUTHOR_NAME,
     DIGITAL_ASCENT_ARC_URL,
@@ -17,7 +15,7 @@ import {
     HUNTED_TITLE,
     SERIES_NAME,
 } from "@/lib/books";
-import { OXBLOOD_BLOG_SLUG, OXBLOOD_LANDING_PATH, previewHeldVisible } from "@/lib/content/preview-hold";
+import { OXBLOOD_BLOG_SLUG, OXBLOOD_LANDING_PATH } from "@/lib/content/preview-hold";
 import { siteUrl } from "@/lib/site";
 
 const display = Barlow_Condensed({ subsets: ["latin"], weight: ["700"], display: "swap" });
@@ -46,7 +44,7 @@ export const metadata: Metadata = {
     description,
     authors: [{ name: AUTHOR_NAME }],
     alternates: { canonical: OXBLOOD_LANDING_PATH },
-    robots: { index: false, follow: false },
+    robots: { index: true, follow: true },
     openGraph: {
         title,
         description,
@@ -68,8 +66,6 @@ const primaryClass = "inline-flex min-h-12 w-full items-center justify-center ro
 const quietClass = "inline-flex min-h-12 w-full items-center justify-center rounded-full border border-[#55202f] px-5 py-3 text-center text-sm font-bold text-[#8ae6f2] md:w-auto";
 
 export default function DigitalAscentPage() {
-    // Production always 404s. Remove this guard, and the noindex robots tag, before a real publish.
-    if (!previewHeldVisible()) notFound();
     const base = siteUrl();
 
     const jsonLd = {
@@ -110,7 +106,6 @@ export default function DigitalAscentPage() {
     return (
         <PageShell currentPath={OXBLOOD_LANDING_PATH} width="narrow">
             <JsonLd data={jsonLd} />
-            <PreviewHeldBanner />
             <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Digital Ascent" }]} />
             <article className="overflow-hidden rounded-3xl border border-[#55202f] bg-[#1f0910] text-[#f5f3f6]" style={{ fontFamily: reading.style.fontFamily }}>
                 <img

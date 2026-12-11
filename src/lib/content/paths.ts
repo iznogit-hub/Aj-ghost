@@ -1,4 +1,4 @@
-import { PREVIEW_HELD_STATUS } from "@/lib/content/preview-hold";
+import { OXBLOOD_LANDING_PATH, PREVIEW_HELD_STATUS } from "@/lib/content/preview-hold";
 import { siteUrl } from "@/lib/site";
 import { isLive } from "@/lib/content/text";
 import { stateBySlug } from "@/lib/content/states";
@@ -26,6 +26,7 @@ export function publicPaths(index: ContentIndex, now: Date): PublicPath[] {
     const paths: PublicPath[] = [
         { path: "/", lastModified: newest([...landings, ...posts, ...books].map((item) => item.publishDate), now), changeFrequency: "weekly", priority: 1 },
         { path: "/contact/", lastModified: utcStamp(now), changeFrequency: "yearly", priority: 0.3 },
+        { path: OXBLOOD_LANDING_PATH, lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.8 },
     ];
 
     if (landings.length) {
