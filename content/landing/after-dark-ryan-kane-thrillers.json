@@ -1,0 +1,132 @@
+{
+  "id": "LP-P07",
+  "type": "landing_page",
+  "slug": "after-dark-ryan-kane-thrillers",
+  "url_path": "/thriller-picks/after-dark/",
+  "page_kind": "promo_derived",
+  "state": null,
+  "city": null,
+  "search_intent": "Commercial: reader wants dark, tense thrillers to read at night and a free way to try AJ Ghost",
+  "target_keyword": "dark psychological thriller series",
+  "secondary_keywords": [
+    "free motel noir short story",
+    "Ryan Kane series",
+    "thrillers to read at night"
+  ],
+  "title": "Ryan Kane Thrillers to Read After Dark | AJ Ghost",
+  "meta_description": "Three Ryan Kane thrillers, HUNTED free on BookFunnel, FRACTURED GROUND on Kindle and a free Digital Ascent ARC, plus Vacancy, a free motel noir story.",
+  "h1": "Three Ryan Kane Thrillers for Reading After Dark",
+  "intro": "Some stories do their worst work in places that stay lit all night: a motel sign with one dead letter, a parking lot under a flickering lamp, a door left open a few inches. This page gathers three Ryan Kane thrillers and one free short story for readers who like their suspense after dark.\n\nIf you are new to the series, start with HUNTED. It is the Ryan Kane Series Prequel, and it is free on BookFunnel. Ryan is living out of his car in Phoenix when he wakes up with seven hours gone. FRACTURED GROUND is on Kindle, and Digital Ascent is out now as a free advance reader copy on BookSprout.\n\nYou can also read Vacancy for free, right here on the site. It is original companion fiction set in the world of the Ryan Kane Series, not an excerpt from any book, and it takes about four minutes. If you have already finished one of the books, there is an easy way to leave an honest review further down the page.",
+  "local_angle": {
+    "label": "After dark",
+    "description": "A neon sign, a nearly empty lot, and a free way into the Ryan Kane books."
+  },
+  "hunted_hook": {
+    "manuscript_line": 1620,
+    "text": "I did the math twice. Almost seven hours.",
+    "source": "HUNTED.txt (verbatim)"
+  },
+  "passages": [
+    {
+      "text": "I did the math twice.\nAlmost seven hours.",
+      "source": "HUNTED"
+    },
+    {
+      "text": "The pawn shop was on Van Buren. Between a bail bonds office and a check-cashing place. Bars on the windows. Flickering neon sign.",
+      "source": "HUNTED"
+    }
+  ],
+  "microbook_id": "MB05",
+  "microbook_title": "Vacancy",
+  "microbook_url": "/free-reads/vacancy/",
+  "microbook_label": "Original companion fiction set in the world of the Ryan Kane Series. Not an excerpt from any book.",
+  "outline_h2": [
+    "Start here: the Ryan Kane books",
+    "Read a free short story: Vacancy",
+    "How HUNTED sounds on the page",
+    "Leave an Honest Review",
+    "Keep reading"
+  ],
+  "header_art": "/motel-neon/hero-1600x600.jpg",
+  "og_image": "/motel-neon/og-1200x630.jpg",
+  "cta": {
+    "text": "Get HUNTED Free on BookFunnel",
+    "subtext": "HUNTED, The Ryan Kane Series Prequel. Free on BookFunnel.",
+    "url": "https://dl.bookfunnel.com/j4e3jsxfr6",
+    "url_tracked": "https://dl.bookfunnel.com/j4e3jsxfr6?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec11_motel_neon"
+  },
+  "secondary_links": [
+    {
+      "text": "FRACTURED GROUND, on Kindle",
+      "url": "https://www.amazon.com/dp/B0H9SXX81F",
+      "url_tracked": "https://www.amazon.com/dp/B0H9SXX81F?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec11_motel_neon"
+    },
+    {
+      "text": "Digital Ascent, free ARC on BookSprout (untracked)",
+      "url": "https://booksprout.co/reviewer/review-copy/view/333083/digital-ascent-book-three-in-the-ryan-kane-series"
+    }
+  ],
+  "review_link": {
+    "text": "Leave an Honest Review of FRACTURED GROUND",
+    "url": "https://www.amazon.com/review/create-review?asin=B0H9SXX81F"
+  },
+  "books": [
+    {
+      "title": "HUNTED",
+      "kicker": "The Ryan Kane Series Prequel · Free on BookFunnel",
+      "hook": "He lost seven hours. Somebody else was awake for all of them.",
+      "blurb": "Ryan Kane is living out of his car in Phoenix. He falls asleep under a tree and wakes up outside the car, with seven hours gone, calls placed from his own phone, and a plain white card he has never seen before.",
+      "cta": "Get HUNTED Free on BookFunnel",
+      "cover": "/haunted-cover.jpg",
+      "cover_hosted": "https://m.media-amazon.com/images/I/81gPKWy6F9L._SL1500_.jpg",
+      "alt": "Cover of HUNTED by AJ Ghost, the Ryan Kane Series Prequel",
+      "key": "hunted",
+      "url": "https://dl.bookfunnel.com/j4e3jsxfr6?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec11_motel_neon"
+    },
+    {
+      "title": "FRACTURED GROUND",
+      "kicker": "The Ryan Kane Series · On Kindle",
+      "hook": "Rescue, or a better kind of trap?",
+      "blurb": "Skull gives Ryan a job, a home, and a promise. The concern about Ryan's memory starts to sound like control.",
+      "cta": "Get FRACTURED GROUND on Kindle",
+      "cover": "/fractured-ground.jpg",
+      "cover_hosted": "https://m.media-amazon.com/images/I/816qyhKrs6L._SL1500_.jpg",
+      "alt": "Cover of FRACTURED GROUND by AJ Ghost, a Ryan Kane novel",
+      "key": "fg",
+      "url": "https://www.amazon.com/dp/B0H9SXX81F?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec11_motel_neon"
+    },
+    {
+      "title": "Digital Ascent",
+      "kicker": "Ryan Kane, Book Three · Out now on BookSprout",
+      "hook": "The override only Skull can fire.",
+      "blurb": "Every log says Ryan built the trap inside the fund he runs. If it fires, the money disappears. Digital Ascent is out now as a free advance reader copy on BookSprout.",
+      "cta": "Get the Free Digital Ascent ARC",
+      "cover": "/motel-neon/digital-ascent.jpg",
+      "cover_hosted": "https://booksprout.co/cdn/uploads/book/originals/dd0c4894-fdcc-4349-b1fc-6ff5c9e54119.jpg",
+      "alt": "Cover of Digital Ascent by AJ Ghost, Ryan Kane Book Three",
+      "key": "da",
+      "url": "https://booksprout.co/reviewer/review-copy/view/333083/digital-ascent-book-three-in-the-ryan-kane-series"
+    }
+  ],
+  "internal_links": [
+    {
+      "text": "Digital Ascent ARC: Get Your Early Copy on BookSprout",
+      "url": "/blog/digital-ascent-arc-booksprout/",
+      "kind": "internal_blog"
+    },
+    {
+      "text": "Vacancy",
+      "url": "/free-reads/vacancy/",
+      "kind": "internal_free_read"
+    },
+    {
+      "text": "Neon Signs and Missing Hours: A Night Reader's Guide to Ryan Kane",
+      "url": "/blog/neon-signs-and-missing-hours/",
+      "kind": "internal_blog"
+    }
+  ],
+  "status": "preview_held",
+  "example": false,
+  "publish_date": "2099-12-31",
+  "publish_at": "2099-12-31T00:00:00Z"
+}

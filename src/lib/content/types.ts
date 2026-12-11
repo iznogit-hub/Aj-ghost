@@ -32,6 +32,23 @@ export type BookPick = {
     cover: string;
 };
 
+/** AJ Ghost's own titles on a promo page. Never a partner book. */
+export type OwnBook = {
+    title: string;
+    kicker: string;
+    hook: string;
+    blurb: string;
+    cta: string;
+    cover: string;
+    alt: string;
+    url: string;
+};
+
+export type Passage = {
+    text: string;
+    source: string;
+};
+
 export type StoryPart = {
     id: string;
     title: string;
@@ -69,7 +86,7 @@ export type LandingPage = {
     stateName: string;
     cityName: string | null;
     citySlug: string | null;
-    pageKind: "state_hub" | "city";
+    pageKind: "state_hub" | "city" | "promo_derived";
     searchIntent: string;
     targetKeyword: string;
     title: string;
@@ -82,7 +99,12 @@ export type LandingPage = {
     cta: Cta;
     secondaryLinks: LinkItem[];
     picks: BookPick[];
+    ownBooks: OwnBook[];
+    passages: Passage[];
+    reviewLink?: LinkItem;
+    linkCards: LinkItem[];
     ogImage?: string;
+    headerArt?: string;
     internalLinks: string[];
     publishDate: string;
     publishAt?: string;
@@ -123,6 +145,8 @@ export type BlogPost = {
     author: string;
     social: SocialPack;
     ogImage?: string;
+    headerArt?: string;
+    theme?: string;
     body: string;
     wordCount: number;
     route: string;

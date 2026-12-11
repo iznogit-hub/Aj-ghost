@@ -4,7 +4,7 @@ import matter from "gray-matter";
 import { AUTHOR_NAME } from "@/lib/books";
 import { citySlug, landingPath, stateByCode } from "@/lib/content/states";
 import { asDateString, slugify, wordCount } from "@/lib/content/text";
-import type { BlogPost, Cta, CityCoord, LandingPage, LinkItem, MicroBook, StateDoc } from "@/lib/content/types";
+import type { BlogPost, Cta, CityCoord, LandingPage, LinkItem, MicroBook, OwnBook, Passage, StateDoc } from "@/lib/content/types";
 
 export function normalizePath(value: string): string {
     if (!value.startsWith("/")) return value;
@@ -35,13 +35,21 @@ export function parseLandingFile(filePath: string, problems: string[]): LandingP
     const type = str(data, "type", file, problems);
     if (type && type !== "landing_page") problems.push(`${file}: type must be "landing_page".`);
     const slug = str(data, "slug", file, problems);
-    const stateCode = str(data, "state", file, problems).toUpperCase();
-    const cityRaw = data.city;
-    const cityName = cityRaw == null || cityRaw === "" ? null : typeof cityRaw === "string" ? cityRaw.trim() : "";
-    if (cityName === "") problems.push(`${file}: city must be a string or null.`);
     const pageKind = str(data, "page_kind", file, problems);
-    if (pageKind && pageKind !== "city" && pageKind !== "state_hub") {
-        problems.push(`${file}: page_kind must be "city" or "state_hub".`);
+    const promo = pageKind === "promo_derived";
+    if (pageKind && pageKind !== "city" && pageKind !== "state_hub" && !promo) {
+        problems.push(`${file}: page_kind must be "city", "state_hub", or "promo_derived".`);
+    }
+    let stateCode = "";
+    let cityName: string | null = null;
+    if (promo) {
+        if (data.state != null && data.state !== "") problems.push(`${file}: promo_derived pages set state to null.`);
+        if (data.city != null && data.city !== "") problems.push(`${file}: promo_derived pages set city to null.`);
+    } else {
+        stateCode = str(data, "state", file, problems).toUpperCase();
+        const cityRaw = data.city;
+        cityName = cityRaw == null || cityRaw === "" ? null : typeof cityRaw === "string" ? cityRaw.trim() : "";
+        if (cityName === "") problems.push(`${file}: city must be a string or null.`);
     }
     const searchIntent = str(data, "search_intent", file, problems);
     const targetKeyword = str(data, "target_keyword", file, problems);
@@ -91,7 +99,7 @@ export function parseLandingFile(filePath: string, problems: string[]): LandingP
         stateName: state?.name ?? "",
         cityName,
         citySlug: cityName ? citySlug(cityName) : null,
-        pageKind: pageKind === "state_hub" ? "state_hub" : "city",
+        pageKind: promo ? "promo_derived" : pageKind === "state_hub" ? "state_hub" : "city",
         searchIntent,
         targetKeyword,
         title,
@@ -104,7 +112,12 @@ export function parseLandingFile(filePath: string, problems: string[]): LandingP
         cta,
         secondaryLinks,
         picks,
+        ownBooks: parseOwnBooks(data.books, file, problems),
+        passages: parsePassages(data.passages, file, problems),
+        reviewLink: parseReviewLink(data.review_link),
+        linkCards: promo ? parseLinks(data.internal_links, "internal_links", file, problems, true) : [],
         ogImage: optionalString(data.og_image) || undefined,
+        headerArt: optionalString(data.header_art) || undefined,
         internalLinks,
         publishDate,
         publishAt,
@@ -213,6 +226,8 @@ export function parseBlogFile(filePath: string, problems: string[]): BlogPost | 
             shortFormHook: optionalString(socialRaw.shortFormHook),
         },
         ogImage: optionalString(data.og_image) || undefined,
+        headerArt: optionalString(data.header_art) || undefined,
+        theme: optionalString(data.theme) || undefined,
         body,
         wordCount: wordCount(body),
         route: urlPath,
@@ -261,6 +276,55 @@ export function parseCityCoords(filePath: string, problems: string[]): CityCoord
         }
     }
     return cities;
+}
+
+function parseOwnBooks(value: unknown, file: string, problems: string[]): OwnBook[] {
+    if (value == null) return [];
+    if (!Array.isArray(value)) {
+        problems.push(`${file}: books must be an array.`);
+        return [];
+    }
+    return value.map((item, index) => {
+        const data = (item ?? {}) as Record<string, unknown>;
+        const title = typeof data.title === "string" ? data.title.trim() : "";
+        const url = typeof data.url === "string" ? data.url.trim() : "";
+        const cover = optionalString(data.cover) || optionalString(data.cover_hosted);
+        if (!title || !url) problems.push(`${file}: books[${index}] needs a title and a url.`);
+        return {
+            title,
+            kicker: optionalString(data.kicker),
+            hook: optionalString(data.hook),
+            blurb: optionalString(data.blurb),
+            cta: optionalString(data.cta),
+            cover,
+            alt: optionalString(data.alt),
+            url,
+        };
+    });
+}
+
+function parsePassages(value: unknown, file: string, problems: string[]): Passage[] {
+    if (value == null) return [];
+    if (!Array.isArray(value)) {
+        problems.push(`${file}: passages must be an array.`);
+        return [];
+    }
+    return value.map((item) => {
+        const data = (item ?? {}) as Record<string, unknown>;
+        return {
+            text: optionalString(data.text),
+            source: optionalString(data.source),
+        };
+    }).filter((item) => item.text);
+}
+
+function parseReviewLink(value: unknown): LinkItem | undefined {
+    if (value == null || typeof value !== "object") return undefined;
+    const data = value as Record<string, unknown>;
+    const text = optionalString(data.text);
+    const url = optionalString(data.url);
+    if (!text || !url) return undefined;
+    return { text, url };
 }
 
 function parseCta(value: unknown, file: string, problems: string[], optional = false): Cta {

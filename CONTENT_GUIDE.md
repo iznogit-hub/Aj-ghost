@@ -98,6 +98,10 @@ The cap counts every landing file and every blog file with a `publish_date`, inc
 
 `PSEO_NOW=2026-12-01` previews the schedule locally. It is ignored when `VERCEL_ENV=production`.
 
+`preview_held` is for a draft that must be reviewable on a pull request preview and stay off production. It renders only when `VERCEL_ENV=preview`, or when `PSEO_PREVIEW_HELD=1` on a build that is not production. `VERCEL_ENV=production` never serves that status, even if `PSEO_PREVIEW_HELD=1` is set. While a file is `preview_held` it stays out of the sitemap and the RSS feed, and its pages send `noindex, nofollow`. The held `publish_date` is `2099-12-31`, so changing the status alone still does not publish. To go live, set `status` to `scheduled`, set `publish_date` and `publish_at` to the real instant, and remove the draft banner path by leaving `preview_held`.
+
+`/thriller-picks/after-dark/` (LP-P07) and `/blog/neon-signs-and-missing-hours/` (BL-P07) are `preview_held` Motel Neon drafts. They are not in `plans/month-1.json`.
+
 ## How a content agent adds a page
 
 1. Prefer `npm run import:plan` (dry run) against `plans/month-1.json` or a newer plan with the same keys.

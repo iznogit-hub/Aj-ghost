@@ -1,3 +1,4 @@
+import { PREVIEW_HELD_STATUS } from "@/lib/content/preview-hold";
 import { siteUrl } from "@/lib/site";
 import { isLive } from "@/lib/content/text";
 import { stateBySlug } from "@/lib/content/states";
@@ -19,9 +20,9 @@ export function sitemapChunkSize(): number {
 
 /** Indexable URLs. Withheld and future-dated items are omitted. */
 export function publicPaths(index: ContentIndex, now: Date): PublicPath[] {
-    const landings = index.landings.filter((page) => isLive(page, now));
-    const posts = index.posts.filter((post) => isLive(post, now));
-    const books = index.microbooks.filter((book) => isLive(book, now));
+    const landings = index.landings.filter((page) => isLive(page, now) && page.status !== PREVIEW_HELD_STATUS);
+    const posts = index.posts.filter((post) => isLive(post, now) && post.status !== PREVIEW_HELD_STATUS);
+    const books = index.microbooks.filter((book) => isLive(book, now) && book.status !== PREVIEW_HELD_STATUS);
     const paths: PublicPath[] = [
         { path: "/", lastModified: newest([...landings, ...posts, ...books].map((item) => item.publishDate), now), changeFrequency: "weekly", priority: 1 },
         { path: "/contact/", lastModified: utcStamp(now), changeFrequency: "yearly", priority: 0.3 },
@@ -41,7 +42,9 @@ export function publicPaths(index: ContentIndex, now: Date): PublicPath[] {
         }
     }
 
-    const stateSlugs = new Set(landings.map((page) => page.stateSlug));
+    const stateSlugs = new Set(
+        landings.filter((page) => page.pageKind !== "promo_derived" && page.stateSlug).map((page) => page.stateSlug),
+    );
     for (const slug of stateSlugs) {
         const inState = landings.filter((page) => page.stateSlug === slug);
         paths.push({

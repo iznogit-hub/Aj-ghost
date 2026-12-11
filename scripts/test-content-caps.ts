@@ -5,8 +5,11 @@ import {
     DIGITAL_ASCENT_ARC_URL,
     FORBIDDEN_ASIN,
     FRACTURED_GROUND_KINDLE_URL,
+    FRACTURED_GROUND_REVIEW_URL,
     HUNTED_BOOKFUNNEL_URL,
+    isAllowedAmazonUrl,
 } from "@/lib/books";
+import { PREVIEW_HELD_STATUS } from "@/lib/content/preview-hold";
 import { geoCatalog, pickGeoHint } from "@/lib/content/geo";
 import { publicPaths } from "@/lib/content/paths";
 import { isLive } from "@/lib/content/text";
@@ -245,6 +248,52 @@ const taintedJson = JSON.parse(fs.readFileSync(taintedFile, "utf8"));
 taintedJson.note = FORBIDDEN_ASIN;
 fs.writeFileSync(taintedFile, JSON.stringify(taintedJson));
 check("forbidden ASIN fails validation", validateContent(readContent(tainted)).some((error) => error.includes(FORBIDDEN_ASIN)));
+
+check("FRACTURED GROUND review link allowed", isAllowedAmazonUrl(FRACTURED_GROUND_REVIEW_URL));
+check("tracked review link blocked", !isAllowedAmazonUrl(`${FRACTURED_GROUND_REVIEW_URL}&utm_source=site`));
+check("retired ASIN review link blocked", !isAllowedAmazonUrl(`https://www.amazon.com/review/create-review?asin=${FORBIDDEN_ASIN}`));
+
+const motelLanding = real.landings.find((page) => page.id === "LP-P07");
+const motelPost = real.posts.find((post) => post.id === "BL-P07");
+check("LP-P07 is the after-dark promo", motelLanding?.slug === "after-dark-ryan-kane-thrillers" && motelLanding.pageKind === "promo_derived" && motelLanding.route === "/thriller-picks/after-dark/");
+check("BL-P07 is the neon essay", motelPost?.slug === "neon-signs-and-missing-hours" && motelPost.status === PREVIEW_HELD_STATUS);
+check("Motel Neon has no partner picks", motelLanding?.picks.length === 0 && motelLanding.ownBooks.length === 3);
+check("held pages stay offline with no preview flag", !!motelLanding && !!motelPost && !isLive(motelLanding, new Date("2026-12-11T18:00:00Z")) && !isLive(motelPost, new Date("2026-12-11T18:00:00Z")));
+
+const savedPreview = process.env.PSEO_PREVIEW_HELD;
+const savedVercel = process.env.VERCEL_ENV;
+function restorePreviewEnv() {
+    if (savedPreview === undefined) delete process.env.PSEO_PREVIEW_HELD;
+    else process.env.PSEO_PREVIEW_HELD = savedPreview;
+    if (savedVercel === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = savedVercel;
+}
+process.env.VERCEL_ENV = "production";
+process.env.PSEO_PREVIEW_HELD = "1";
+check("production ignores the preview hold", !!motelLanding && !isLive(motelLanding, new Date("2099-12-31T00:00:00Z")));
+process.env.VERCEL_ENV = "preview";
+delete process.env.PSEO_PREVIEW_HELD;
+check("Vercel preview serves the hold", !!motelPost && isLive(motelPost, new Date("2026-12-11T18:00:00Z")));
+delete process.env.VERCEL_ENV;
+process.env.PSEO_PREVIEW_HELD = "1";
+const previewPaths = publicPaths(real, new Date("2026-12-11T18:00:00Z")).map((item) => item.path);
+check("held routes stay out of the sitemap", !previewPaths.includes("/thriller-picks/after-dark/") && !previewPaths.includes("/blog/neon-signs-and-missing-hours/"));
+restorePreviewEnv();
+
+const motelLandingRaw = fs.readFileSync(path.join(repo, "content/landing/after-dark-ryan-kane-thrillers.json"), "utf8");
+const motelPostRaw = fs.readFileSync(path.join(repo, "content/blog/neon-signs-and-missing-hours.mdx"), "utf8");
+const motelRaw = `${motelLandingRaw}\n${motelPostRaw}`;
+for (const dead of [
+    "/blog/motel-noir/",
+    "/blog/vacancy-story-notes/",
+    "/blog/night-shift-reads/",
+    "/blog/hunted-free-ryan-kane-prequel/",
+    "/blog/ryan-kane-series-reading-order/",
+]) {
+    check(`dropped dead link ${dead}`, !motelRaw.includes(dead));
+}
+check("kept the live Vacancy and ARC links", motelRaw.includes("/free-reads/vacancy/") && motelRaw.includes("/blog/digital-ascent-arc-booksprout/"));
+check("Motel Neon copy avoids the retired ASIN", !motelRaw.toUpperCase().includes(FORBIDDEN_ASIN));
 
 if (failed) {
     console.error(`\n${failed} check(s) failed.`);

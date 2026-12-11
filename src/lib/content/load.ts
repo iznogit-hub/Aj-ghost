@@ -1,3 +1,4 @@
+import { PREVIEW_HELD_STATUS } from "@/lib/content/preview-hold";
 import { getNow } from "@/lib/site";
 import { isLive } from "@/lib/content/text";
 import type { BlogPost, ContentIndex, LandingPage, MicroBook } from "@/lib/content/types";
@@ -16,16 +17,20 @@ export function getContent(): ContentIndex {
     return cached;
 }
 
+function heldLast<T extends { status: string; publishDate: string }>(a: T, b: T): number {
+    return Number(a.status === PREVIEW_HELD_STATUS) - Number(b.status === PREVIEW_HELD_STATUS);
+}
+
 export function publishedLandings(now = getNow(), index = getContent()): LandingPage[] {
     return index.landings
         .filter((page) => isLive(page, now))
-        .sort((a, b) => b.publishDate.localeCompare(a.publishDate) || a.route.localeCompare(b.route));
+        .sort((a, b) => heldLast(a, b) || b.publishDate.localeCompare(a.publishDate) || a.route.localeCompare(b.route));
 }
 
 export function publishedPosts(now = getNow(), index = getContent()): BlogPost[] {
     return index.posts
         .filter((post) => isLive(post, now))
-        .sort((a, b) => b.publishDate.localeCompare(a.publishDate) || a.slug.localeCompare(b.slug));
+        .sort((a, b) => heldLast(a, b) || b.publishDate.localeCompare(a.publishDate) || a.slug.localeCompare(b.slug));
 }
 
 export function publishedMicrobooks(now = getNow(), index = getContent()): MicroBook[] {
@@ -68,7 +73,7 @@ export function landingsUsing(microbookId: string, now = getNow()): LandingPage[
 
 export function relatedPosts(post: BlogPost, now = getNow(), limit = 3): BlogPost[] {
     return publishedPosts(now)
-        .filter((item) => item.slug !== post.slug)
+        .filter((item) => item.slug !== post.slug && item.status !== PREVIEW_HELD_STATUS)
         .map((item) => {
             const shared = item.tagSlugs.filter((tag) => post.tagSlugs.some((own) => own.slug === tag.slug)).length;
             return { item, score: (item.categorySlug === post.categorySlug ? 2 : 0) + shared };

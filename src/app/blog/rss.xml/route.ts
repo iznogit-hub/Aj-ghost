@@ -1,5 +1,6 @@
 import { AUTHOR_NAME, SERIES_NAME } from "@/lib/books";
 import { publishedPosts } from "@/lib/content/load";
+import { PREVIEW_HELD_STATUS } from "@/lib/content/preview-hold";
 import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -14,7 +15,7 @@ function escapeXml(value: string): string {
 
 export function GET() {
     const base = siteUrl();
-    const posts = publishedPosts();
+    const posts = publishedPosts().filter((post) => post.status !== PREVIEW_HELD_STATUS);
     const items = posts.map((post) => {
         const link = `${base}${post.route}`;
         const categories = [post.category, ...post.tags]

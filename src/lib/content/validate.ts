@@ -25,7 +25,9 @@ import {
     WOMAN_BEHIND_THE_WALLS_URL,
     isAllowedAmazonUrl,
     isAllowedPartnerPickUrl,
+    isAllowedReviewUrl,
     isHuntedUrl,
+    isOwnPromoBookUrl,
 } from "@/lib/books";
 import { parseBlogFile, parseCityCoords, parseLandingFile, parseMicrobookFile, parseStates } from "@/lib/content/parse";
 import { landingPath, stateByCode } from "@/lib/content/states";
@@ -37,6 +39,7 @@ import {
     monthKey,
     shingles,
     wordCount,
+    words,
 } from "@/lib/content/text";
 import type { BlogPost, ContentIndex, LandingPage, MicroBook, StateDoc } from "@/lib/content/types";
 
@@ -149,17 +152,40 @@ function validateLandings(landings: LandingPage[], books: MicroBook[], states: S
         const expectedFile = `content/landing/${page.slug}.json`;
         if (page.file !== expectedFile) errors.push(`${page.file}: filename must be ${expectedFile}.`);
         if (!isSlug(page.slug)) errors.push(`${page.file}: slug must be lowercase.`);
-        const state = stateByCode(page.stateCode);
-        if (!state) errors.push(`${page.file}: state must be a USPS code such as TX or AZ.`);
-        if (page.pageKind === "state_hub" && page.cityName) {
+        const promo = page.pageKind === "promo_derived";
+        const state = promo ? undefined : stateByCode(page.stateCode);
+        if (!promo && !state) errors.push(`${page.file}: state must be a USPS code such as TX or AZ.`);
+        if (!promo && page.pageKind === "state_hub" && page.cityName) {
             errors.push(`${page.file}: state_hub pages set city to null.`);
         }
-        if (page.pageKind === "city" && !page.cityName) {
+        if (!promo && page.pageKind === "city" && !page.cityName) {
             errors.push(`${page.file}: city pages need a city name.`);
         }
-        const expectedPath = landingPath(page.stateCode, page.pageKind === "state_hub" ? null : page.cityName);
-        if (page.urlPath !== expectedPath) {
-            errors.push(`${page.file}: url_path must be ${expectedPath}.`);
+        if (promo) {
+            if (page.stateCode || page.cityName) {
+                errors.push(`${page.file}: promo_derived pages set state and city to null.`);
+            }
+            if (!/^\/thriller-picks\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/.test(page.urlPath)) {
+                errors.push(`${page.file}: url_path must be /thriller-picks/{theme}/.`);
+            }
+            if (page.picks.length) errors.push(`${page.file}: promo pages cannot include partner picks.`);
+            if (!page.ownBooks.length) errors.push(`${page.file}: promo pages need the Ryan Kane books.`);
+            const ownTitles = new Set<string>();
+            for (const book of page.ownBooks) {
+                if (!isOwnPromoBookUrl(book.url)) {
+                    errors.push(`${page.file}: book "${book.title}" must use a HUNTED, FRACTURED GROUND, or Digital Ascent link.`);
+                }
+                if (ownTitles.has(book.title)) errors.push(`${page.file}: book "${book.title}" is repeated.`);
+                ownTitles.add(book.title);
+            }
+            if (page.reviewLink && !isAllowedReviewUrl(page.reviewLink.url)) {
+                errors.push(`${page.file}: review_link must be the untracked FRACTURED GROUND review URL.`);
+            }
+        } else {
+            const expectedPath = landingPath(page.stateCode, page.pageKind === "state_hub" ? null : page.cityName);
+            if (page.urlPath !== expectedPath) {
+                errors.push(`${page.file}: url_path must be ${expectedPath}.`);
+            }
         }
         if (routes.has(page.route)) errors.push(`${page.file}: duplicate route ${page.route}.`);
         routes.add(page.route);
@@ -196,7 +222,7 @@ function validateLandings(landings: LandingPage[], books: MicroBook[], states: S
                 }
             }
         }
-        if (stateName && page.intro && !includesPhrase(page.intro, stateName)) {
+        if (!promo && stateName && page.intro && !includesPhrase(page.intro, stateName)) {
             errors.push(`${page.file}: intro must include the state name ${stateName}.`);
         }
         if (page.example && page.intro && !includesPhrase(page.intro, "example")) {
@@ -364,10 +390,27 @@ function stripUrl(url: string): string {
     return url.replace(/[),.;]+$/, "").split("?")[0].replace(/\/$/, "");
 }
 
+/**
+ * Required series lines that already appear on earlier pages.
+ * They stay verbatim. Every other 10-word run still has to be unique.
+ * Tokenized the same way as shingles(), so Ryan's becomes "ryan s".
+ */
+const SERIES_BOILERPLATE = [
+    "It is original companion fiction set in the world of the Ryan Kane Series, not an excerpt from any book.",
+    "Original companion fiction set in the world of the Ryan Kane Series. Not an excerpt from any book.",
+    "Ryan is living out of his car in Phoenix. He falls asleep under a tree and wakes up outside the car, with seven hours gone, calls placed from his own phone, and a plain white card he has never seen before.",
+    "Rescue, or a better kind of trap? Skull gives Ryan a job, a home, and a promise. The concern about Ryan's memory starts to sound like control. Digital Ascent",
+    "The override only Skull can fire. Every log says Ryan built the trap inside the fund he runs. If it fires, the money disappears.",
+].map((line) => words(line).join(" "));
+
+function isSeriesBoilerplate(shingle: string): boolean {
+    return SERIES_BOILERPLATE.some((line) => line.includes(shingle));
+}
+
 function trackShingles(errors: string[], seen: Map<string, string>, text: string, file: string, label: string) {
     const local = new Set<string>();
     for (const shingle of shingles(text)) {
-        if (local.has(shingle)) continue;
+        if (local.has(shingle) || isSeriesBoilerplate(shingle)) continue;
         local.add(shingle);
         const owner = seen.get(shingle);
         if (owner && owner !== file) {
