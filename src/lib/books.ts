@@ -99,6 +99,19 @@ export function isAllowedPartnerPickUrl(url: string): boolean {
     return false;
 }
 
+/** HUNTED stays on BookFunnel. FRACTURED GROUND may carry a query string. Digital Ascent stays untracked. */
+export function isOwnPromoBookUrl(url: string): boolean {
+    if (isHuntedUrl(url)) return true;
+    if (bareUrl(url) === FRACTURED_GROUND_KINDLE_URL) return true;
+    try {
+        const parsed = new URL(url);
+        if (parsed.search || parsed.hash) return false;
+        return bareUrl(url) === bareUrl(DIGITAL_ASCENT_ARC_URL);
+    } catch {
+        return false;
+    }
+}
+
 export function isHuntedUrl(url: string): boolean {
     try {
         const parsed = new URL(url);

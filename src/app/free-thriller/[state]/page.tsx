@@ -11,7 +11,11 @@ import { stateBySlug } from "@/lib/content/states";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-    const slugs = new Set(publishedLandings().map((page) => page.stateSlug));
+    const slugs = new Set(
+        publishedLandings()
+            .filter((page) => page.pageKind !== "promo_derived" && page.stateSlug)
+            .map((page) => page.stateSlug),
+    );
     return [...slugs].map((state) => ({ state }));
 }
 

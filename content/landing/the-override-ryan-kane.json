@@ -1,0 +1,112 @@
+{
+  "id": "LP-P08",
+  "type": "landing_page",
+  "slug": "the-override-ryan-kane",
+  "url_path": "/thriller-picks/the-override/",
+  "page_kind": "promo_derived",
+  "state": null,
+  "city": null,
+  "search_intent": "Readers who want the Ryan Kane thrillers, including Digital Ascent out now as a free ARC",
+  "target_keyword": "Ryan Kane psychological thriller",
+  "title": "The Override Only Skull Can Fire | AJ Ghost",
+  "meta_description": "Three Ryan Kane thrillers. Digital Ascent, book three, is a free ARC on BookSprout now. HUNTED, the prequel, is free on BookFunnel. FRACTURED GROUND is on Kindle.",
+  "h1": "The override only Skull can fire",
+  "intro": "Digital Ascent is out now. It is Ryan Kane Book Three, and the advance copy is free on BookSprout. The card puts the threat in one line: the override only Skull can fire. Every log says Ryan built the trap inside the fund he runs. If it fires, the money disappears. You can read that advance copy at your own pace. This page keeps the three Ryan Kane books together so you can see where that trap sits in the series.\n\nHUNTED is the book to open if Ryan is new to you. It is the Ryan Kane Series Prequel, and it is free on BookFunnel. He lost seven hours. Somebody else was awake for all of them. Ryan Kane is living out of his car in Phoenix. He falls asleep under a tree and wakes up outside the car, with seven hours gone, calls placed from his own phone, and a plain white card he has never seen before.\n\nFRACTURED GROUND is on Kindle. Rescue, or a better kind of trap? Skull gives Ryan a job, a home, and a promise. The concern about Ryan's memory starts to sound like control. Read them in any order. The prequel is the missing night, and book three is the fund.",
+  "local_angle": {
+    "label": "The override",
+    "description": "Three Ryan Kane books: a free prequel, a Kindle novel, and book three out now on BookSprout."
+  },
+  "hunted_hook": {
+    "text": "He lost seven hours. Somebody else was awake for all of them.",
+    "source": "HUNTED series card"
+  },
+  "microbook_id": "MB05",
+  "outline_h2": [
+    "Digital Ascent, out now",
+    "HUNTED, the series prequel",
+    "FRACTURED GROUND on Kindle",
+    "Leave an Honest Review"
+  ],
+  "og_image": "/digital-ascent/oxblood-signal-header.jpg",
+  "cta": {
+    "text": "Get HUNTED free on BookFunnel",
+    "url": "https://dl.bookfunnel.com/j4e3jsxfr6"
+  },
+  "secondary_links": [
+    {
+      "text": "FRACTURED GROUND on Kindle",
+      "url": "https://www.amazon.com/dp/B0H9SXX81F?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec14"
+    },
+    {
+      "text": "Read Digital Ascent free on BookSprout",
+      "url": "https://booksprout.co/reviewer/review-copy/view/333083/digital-ascent-book-three-in-the-ryan-kane-series"
+    }
+  ],
+  "review_link": {
+    "text": "Leave an Honest Review of FRACTURED GROUND",
+    "url": "https://www.amazon.com/review/create-review?asin=B0H9SXX81F"
+  },
+  "books": [
+    {
+      "title": "Digital Ascent",
+      "kicker": "Ryan Kane Book Three. Out now on BookSprout.",
+      "hook": "The override only Skull can fire.",
+      "blurb": "Every log says Ryan built the trap inside the fund he runs. If it fires, the money disappears. Out now as a free ARC on BookSprout.",
+      "cta": "Read Digital Ascent free on BookSprout",
+      "cover": "/digital-ascent/digital-ascent-cover.jpg",
+      "alt": "Cover of Digital Ascent by AJ Ghost, Ryan Kane Book Three",
+      "url": "https://booksprout.co/reviewer/review-copy/view/333083/digital-ascent-book-three-in-the-ryan-kane-series"
+    },
+    {
+      "title": "HUNTED",
+      "kicker": "The Ryan Kane Series Prequel. Free on BookFunnel.",
+      "hook": "He lost seven hours. Somebody else was awake for all of them.",
+      "blurb": "Ryan Kane is living out of his car in Phoenix. He falls asleep under a tree and wakes up outside the car, with seven hours gone, calls placed from his own phone, and a plain white card he has never seen before.",
+      "cta": "Get HUNTED free on BookFunnel",
+      "cover": "/haunted-cover.jpg",
+      "alt": "Cover of HUNTED by AJ Ghost, the Ryan Kane Series Prequel",
+      "url": "https://dl.bookfunnel.com/j4e3jsxfr6"
+    },
+    {
+      "title": "FRACTURED GROUND",
+      "kicker": "The Ryan Kane Series. On Kindle.",
+      "hook": "Rescue, or a better kind of trap?",
+      "blurb": "Skull gives Ryan a job, a home, and a promise. The concern about Ryan's memory starts to sound like control.",
+      "cta": "FRACTURED GROUND on Kindle",
+      "cover": "/fractured-ground.jpg",
+      "alt": "Cover of FRACTURED GROUND by AJ Ghost, a Ryan Kane novel",
+      "url": "https://www.amazon.com/dp/B0H9SXX81F?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec14"
+    }
+  ],
+  "internal_links": [
+    {
+      "text": "Seven hours gone, then the override",
+      "url": "/blog/seven-hours-and-the-override/",
+      "kind": "internal_blog"
+    },
+    {
+      "text": "Digital Ascent page",
+      "url": "/digital-ascent/",
+      "kind": "internal"
+    },
+    {
+      "text": "When the Money Vanishes, Digital Ascent Is Out Now",
+      "url": "/blog/digital-ascent-oxblood-signal/",
+      "kind": "internal_blog"
+    },
+    {
+      "text": "Digital Ascent ARC post",
+      "url": "/blog/digital-ascent-arc-booksprout/",
+      "kind": "internal_blog"
+    },
+    {
+      "text": "Vacancy, a free short story",
+      "url": "/free-reads/vacancy/",
+      "kind": "internal_free_read"
+    }
+  ],
+  "status": "published",
+  "example": false,
+  "publish_date": "2026-12-14",
+  "publish_at": "2026-12-14T00:00:00Z"
+}

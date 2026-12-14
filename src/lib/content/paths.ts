@@ -43,7 +43,9 @@ export function publicPaths(index: ContentIndex, now: Date): PublicPath[] {
         }
     }
 
-    const stateSlugs = new Set(landings.map((page) => page.stateSlug));
+    const stateSlugs = new Set(
+        landings.filter((page) => page.pageKind !== "promo_derived" && page.stateSlug).map((page) => page.stateSlug),
+    );
     for (const slug of stateSlugs) {
         const inState = landings.filter((page) => page.stateSlug === slug);
         paths.push({
