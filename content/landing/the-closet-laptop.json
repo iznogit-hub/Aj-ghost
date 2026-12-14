@@ -1,0 +1,104 @@
+{
+  "id": "LP-P09",
+  "type": "landing_page",
+  "slug": "the-closet-laptop",
+  "url_path": "/thriller-picks/the-closet-laptop/",
+  "page_kind": "promo_derived",
+  "state": null,
+  "city": null,
+  "search_intent": "Readers who want Digital Ascent, the Ryan Kane book about a laptop hidden in a closet",
+  "target_keyword": "Digital Ascent closet laptop",
+  "title": "An Old Laptop, Hidden in a Closet | AJ Ghost",
+  "meta_description": "Ryan builds a separate system on an old laptop hidden in a closet. Claire audits every decision and gathers evidence. Digital Ascent, book three, is a free ARC on BookSprout.",
+  "h1": "An old laptop, hidden in a closet.",
+  "intro": "Digital Ascent, Ryan Kane Book Three, is out now. The advance reader copy is free on BookSprout, and you can open it there. Ryan secretly builds a separate system on an old laptop hidden in a closet. That separate system is the one nobody is supposed to find.\n\nClaire, a partner who audits every decision he makes, is quietly gathering evidence against him. On one side, the system nobody is supposed to find. On the other, a partner checking every move he makes. That is the part of this book I keep coming back to.\n\nSkull trained Ryan. Now Ryan becomes the hunter. The mentor who shaped Ryan may have planted the memories, and Ryan is about to turn the lessons back on him. Read the copy whenever you like. After the last page, an honest BookSprout note helps the next reader. Good, bad or mixed, a real opinion is enough. Say so if the copy was free. Skipping the note is fine.\n\nHUNTED is the series prequel, offered as a free BookFunnel download. FRACTURED GROUND is the Kindle novel. The longer card for book three is on the Digital Ascent page. This page stays with the laptop in the closet, and with the evidence Claire is gathering.",
+  "local_angle": {
+    "label": "The closet laptop",
+    "description": "Ryan builds a secret system on an old laptop in a closet while Claire gathers evidence."
+  },
+  "hunted_hook": {
+    "text": "Ryan secretly builds a separate system on an old laptop hidden in a closet.",
+    "source": "Digital Ascent synopsis"
+  },
+  "microbook_id": "MB05",
+  "outline_h2": [
+    "The laptop in the closet",
+    "Claire gathering evidence",
+    "HUNTED, the series prequel",
+    "Leave an Honest Review"
+  ],
+  "og_image": "/dec15-arc/header.jpg",
+  "header_art": "/dec15-arc/header.jpg",
+  "cta": {
+    "text": "Get HUNTED free on BookFunnel",
+    "url": "https://dl.bookfunnel.com/j4e3jsxfr6"
+  },
+  "secondary_links": [
+    {
+      "text": "Read Digital Ascent free on BookSprout",
+      "url": "https://booksprout.co/reviewer/review-copy/view/333083/digital-ascent-book-three-in-the-ryan-kane-series"
+    },
+    {
+      "text": "FRACTURED GROUND on Kindle",
+      "url": "https://www.amazon.com/dp/B0H9SXX81F?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec15_da_arc"
+    }
+  ],
+  "books": [
+    {
+      "title": "Digital Ascent",
+      "kicker": "Ryan Kane Book Three. Out now on BookSprout.",
+      "hook": "An old laptop, hidden in a closet.",
+      "blurb": "Ryan secretly builds a separate system on an old laptop hidden in a closet. Claire, a partner who audits every decision he makes, is quietly gathering evidence against him. Out now as a free ARC on BookSprout.",
+      "cta": "Read Digital Ascent free on BookSprout",
+      "cover": "/digital-ascent/digital-ascent-cover.jpg",
+      "alt": "Cover of Digital Ascent by AJ Ghost, Ryan Kane Book Three",
+      "url": "https://booksprout.co/reviewer/review-copy/view/333083/digital-ascent-book-three-in-the-ryan-kane-series"
+    },
+    {
+      "title": "HUNTED",
+      "kicker": "The Ryan Kane Series Prequel. Free on BookFunnel.",
+      "hook": "The series prequel, free on BookFunnel.",
+      "blurb": "HUNTED is the Ryan Kane Series Prequel. The download is free on BookFunnel.",
+      "cta": "Get HUNTED free on BookFunnel",
+      "cover": "/haunted-cover.jpg",
+      "alt": "Cover of HUNTED by AJ Ghost, the Ryan Kane Series Prequel",
+      "url": "https://dl.bookfunnel.com/j4e3jsxfr6"
+    },
+    {
+      "title": "FRACTURED GROUND",
+      "kicker": "The Ryan Kane Series. On Kindle.",
+      "hook": "Skull gives Ryan a job, a home, and a promise.",
+      "blurb": "The concern about Ryan's memory starts to sound like control.",
+      "cta": "FRACTURED GROUND on Kindle",
+      "cover": "/fractured-ground.jpg",
+      "alt": "Cover of FRACTURED GROUND by AJ Ghost, a Ryan Kane novel",
+      "url": "https://www.amazon.com/dp/B0H9SXX81F?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec15_da_arc"
+    }
+  ],
+  "internal_links": [
+    {
+      "text": "The laptop in the closet",
+      "url": "/blog/laptop-in-the-closet/",
+      "kind": "internal_blog"
+    },
+    {
+      "text": "More about Digital Ascent",
+      "url": "/digital-ascent/",
+      "kind": "internal"
+    },
+    {
+      "text": "Digital Ascent ARC post",
+      "url": "/blog/digital-ascent-arc-booksprout/",
+      "kind": "internal_blog"
+    },
+    {
+      "text": "Vacancy, a free short story",
+      "url": "/free-reads/vacancy/",
+      "kind": "internal_free_read"
+    }
+  ],
+  "status": "published",
+  "example": false,
+  "publish_date": "2026-12-14",
+  "publish_at": "2026-12-14T00:00:00Z"
+}
