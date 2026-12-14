@@ -316,8 +316,8 @@ function validatePosts(posts: BlogPost[]): string[] {
         if (!post.body.includes("<BookCta") && !post.body.includes(HUNTED_BOOKFUNNEL_URL)) {
             errors.push(`${post.file}: include <BookCta /> or the HUNTED BookFunnel URL.`);
         }
-        if (post.cta.url && !isHuntedUrl(post.cta.url)) {
-            errors.push(`${post.file}: cta.url must be the HUNTED BookFunnel link.`);
+        if (post.cta.url && !isHuntedUrl(post.cta.url) && !isUntrackedDigitalAscentUrl(post.cta.url)) {
+            errors.push(`${post.file}: cta.url must be the HUNTED BookFunnel link or the untracked Digital Ascent ARC link.`);
         }
         if (post.example && !includesPhrase(`${post.title} ${post.body.slice(0, 500)}`, "example")) {
             errors.push(`${post.file}: example posts must say "example" in the title or opening.`);
@@ -397,6 +397,17 @@ function partnerCount(text: string, partner: string): number {
 
 function stripUrl(url: string): string {
     return url.replace(/[),.;]+$/, "").split("?")[0].replace(/\/$/, "");
+}
+
+/** BookSprout ARC with no query string. A tracked URL is not a blog CTA. */
+function isUntrackedDigitalAscentUrl(url: string): boolean {
+    try {
+        const parsed = new URL(url);
+        if (parsed.search || parsed.hash) return false;
+        return bareUrl(url) === bareUrl(DIGITAL_ASCENT_ARC_URL);
+    } catch {
+        return false;
+    }
 }
 
 function trackShingles(errors: string[], seen: Map<string, string>, text: string, file: string, label: string) {
