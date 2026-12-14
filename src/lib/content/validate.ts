@@ -3,6 +3,8 @@ import path from "node:path";
 import {
     DIGITAL_ASCENT_ARC_URL,
     FORBIDDEN_ASIN,
+    FRACTURED_GROUND_KINDLE_URL,
+    FRACTURED_GROUND_REVIEW_URL,
     HUNTED_BOOKFUNNEL_URL,
     SHE_WAS_NEVER_ALONE_URL,
     THE_DEVOTED_LIE_URL,
@@ -23,9 +25,11 @@ import {
     SILENT_NIGHT_PROTOCOL_URL,
     PHANTOM_ORCHESTRA_URL,
     WOMAN_BEHIND_THE_WALLS_URL,
+    bareUrl,
     isAllowedAmazonUrl,
     isAllowedPartnerPickUrl,
     isHuntedUrl,
+    isOwnPromoBookUrl,
 } from "@/lib/books";
 import { parseBlogFile, parseCityCoords, parseLandingFile, parseMicrobookFile, parseStates } from "@/lib/content/parse";
 import { landingPath, stateByCode } from "@/lib/content/states";
@@ -149,17 +153,48 @@ function validateLandings(landings: LandingPage[], books: MicroBook[], states: S
         const expectedFile = `content/landing/${page.slug}.json`;
         if (page.file !== expectedFile) errors.push(`${page.file}: filename must be ${expectedFile}.`);
         if (!isSlug(page.slug)) errors.push(`${page.file}: slug must be lowercase.`);
-        const state = stateByCode(page.stateCode);
-        if (!state) errors.push(`${page.file}: state must be a USPS code such as TX or AZ.`);
-        if (page.pageKind === "state_hub" && page.cityName) {
+        const promo = page.pageKind === "promo_derived";
+        const state = promo ? undefined : stateByCode(page.stateCode);
+        if (!promo && !state) errors.push(`${page.file}: state must be a USPS code such as TX or AZ.`);
+        if (!promo && page.pageKind === "state_hub" && page.cityName) {
             errors.push(`${page.file}: state_hub pages set city to null.`);
         }
-        if (page.pageKind === "city" && !page.cityName) {
+        if (!promo && page.pageKind === "city" && !page.cityName) {
             errors.push(`${page.file}: city pages need a city name.`);
         }
-        const expectedPath = landingPath(page.stateCode, page.pageKind === "state_hub" ? null : page.cityName);
-        if (page.urlPath !== expectedPath) {
-            errors.push(`${page.file}: url_path must be ${expectedPath}.`);
+        if (promo) {
+            if (page.stateCode || page.cityName) {
+                errors.push(`${page.file}: promo_derived pages set state and city to null.`);
+            }
+            if (!/^\/thriller-picks\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/.test(page.urlPath)) {
+                errors.push(`${page.file}: url_path must be /thriller-picks/{theme}/.`);
+            }
+            if (page.picks.length) errors.push(`${page.file}: promo pages cannot include partner picks.`);
+            const ownTitles = new Set<string>();
+            for (const book of page.ownBooks) {
+                if (!isOwnPromoBookUrl(book.url)) {
+                    errors.push(`${page.file}: book "${book.title}" must use a HUNTED, FRACTURED GROUND, or Digital Ascent link.`);
+                }
+                if (/hunted/i.test(book.title) && !isHuntedUrl(book.url)) {
+                    errors.push(`${page.file}: HUNTED must use the BookFunnel link, not Amazon.`);
+                }
+                if (ownTitles.has(book.title)) errors.push(`${page.file}: book "${book.title}" is repeated.`);
+                ownTitles.add(book.title);
+            }
+            const hasHunted = page.ownBooks.some((book) => isHuntedUrl(book.url));
+            const hasGround = page.ownBooks.some((book) => bareUrl(book.url) === FRACTURED_GROUND_KINDLE_URL);
+            const hasAscent = page.ownBooks.some((book) => bareUrl(book.url) === bareUrl(DIGITAL_ASCENT_ARC_URL) && !book.url.includes("?"));
+            if (!hasHunted || !hasGround || !hasAscent) {
+                errors.push(`${page.file}: promo pages must link HUNTED on BookFunnel, FRACTURED GROUND on Kindle, and the untracked Digital Ascent ARC.`);
+            }
+            if (page.reviewLink && page.reviewLink.url !== FRACTURED_GROUND_REVIEW_URL) {
+                errors.push(`${page.file}: review_link must be the untracked FRACTURED GROUND review URL.`);
+            }
+        } else {
+            const expectedPath = landingPath(page.stateCode, page.pageKind === "state_hub" ? null : page.cityName);
+            if (page.urlPath !== expectedPath) {
+                errors.push(`${page.file}: url_path must be ${expectedPath}.`);
+            }
         }
         if (routes.has(page.route)) errors.push(`${page.file}: duplicate route ${page.route}.`);
         routes.add(page.route);
@@ -196,7 +231,7 @@ function validateLandings(landings: LandingPage[], books: MicroBook[], states: S
                 }
             }
         }
-        if (stateName && page.intro && !includesPhrase(page.intro, stateName)) {
+        if (!promo && stateName && page.intro && !includesPhrase(page.intro, stateName)) {
             errors.push(`${page.file}: intro must include the state name ${stateName}.`);
         }
         if (page.example && page.intro && !includesPhrase(page.intro, "example")) {

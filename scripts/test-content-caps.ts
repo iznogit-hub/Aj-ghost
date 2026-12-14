@@ -13,7 +13,7 @@ import {
 import { PREVIEW_HELD_STATUS } from "@/lib/content/preview-hold";
 import { geoCatalog, pickGeoHint } from "@/lib/content/geo";
 import { publicPaths } from "@/lib/content/paths";
-import { isLive } from "@/lib/content/text";
+import { isLive, wordCount } from "@/lib/content/text";
 import { monthlyCapErrors, readContent, validateContent } from "@/lib/content/validate";
 import { mapBlog, mapLanding } from "./import-month-plan";
 
@@ -318,6 +318,62 @@ check("essay links the untracked BookSprout ARC", postSrc.includes(DIGITAL_ASCEN
 check("essay links HUNTED on BookFunnel", postSrc.includes(HUNTED_BOOKFUNNEL_URL));
 check("essay links FRACTURED GROUND on Kindle", postSrc.includes(FRACTURED_GROUND_KINDLE_URL));
 check("landing uses the book constants", ["DIGITAL_ASCENT_ARC_URL", "HUNTED_BOOKFUNNEL_URL", "FRACTURED_GROUND_KINDLE_URL", "HUNTED_REVIEW_URL", "FRACTURED_GROUND_REVIEW_URL"].every((name) => pageSrc.includes(name)));
+
+const overrideLanding = real.landings.find((page) => page.id === "LP-P08");
+const overridePost = real.posts.find((post) => post.id === "BL-P08");
+check("override landing is LP-P08", overrideLanding?.pageKind === "promo_derived" && overrideLanding.route === "/thriller-picks/the-override/" && overrideLanding.status === "published");
+check("override essay is BL-P08", overridePost?.slug === "seven-hours-and-the-override" && overridePost.status === "published");
+check("both use 2026-12-14 midnight", overrideLanding?.publishDate === "2026-12-14" && overrideLanding.publishAt === "2026-12-14T00:00:00Z" && overridePost?.publishDate === "2026-12-14" && overridePost.publishAt === "2026-12-14T00:00:00Z");
+check("both are live at midnight", !!overrideLanding && !!overridePost && isLive(overrideLanding, new Date("2026-12-14T00:00:00Z")) && isLive(overridePost, new Date("2026-12-14T00:00:00Z")));
+check("both stay offline a second earlier", !!overrideLanding && !!overridePost && !isLive(overrideLanding, new Date("2026-12-13T23:59:59Z")) && !isLive(overridePost, new Date("2026-12-13T23:59:59Z")));
+check("landing intro stays short", !!overrideLanding && wordCount(overrideLanding.intro) >= 150 && wordCount(overrideLanding.intro) <= 250);
+check("essay stays short", !!overridePost && overridePost.wordCount >= 350 && overridePost.wordCount <= 500);
+check("HUNTED CTA matches the site", overrideLanding?.cta.text === "Get HUNTED free on BookFunnel" && overrideLanding.cta.url === HUNTED_BOOKFUNNEL_URL && overridePost?.cta.url === HUNTED_BOOKFUNNEL_URL);
+check("HUNTED card uses the prequel cover and BookFunnel", !!overrideLanding?.ownBooks.some((book) => book.title === "HUNTED" && book.cover === "/haunted-cover.jpg" && book.url === HUNTED_BOOKFUNNEL_URL && /prequel/i.test(`${book.kicker} ${book.alt}`)));
+check("Digital Ascent ARC link is untracked", !!overrideLanding?.ownBooks.some((book) => book.url === DIGITAL_ASCENT_ARC_URL));
+check("FRACTURED GROUND review link is untracked", overrideLanding?.reviewLink?.url === FRACTURED_GROUND_REVIEW_URL);
+check("promo page has no partner picks", overrideLanding?.picks.length === 0);
+const dec14 = publicPaths(real, new Date("2026-12-14T00:05:00Z")).map((item) => item.path);
+check("sitemap includes the override landing and essay", dec14.includes("/thriller-picks/the-override/") && dec14.includes("/blog/seven-hours-and-the-override/"));
+check("Dec 13 sitemap omits the override pages", !publicPaths(real, new Date("2026-12-13T23:00:00Z")).some((item) => item.path === "/thriller-picks/the-override/" || item.path === "/blog/seven-hours-and-the-override/"));
+check("promo landing does not invent a state directory", !dec14.includes("/free-thriller//"));
+check("header art is hosted", fs.existsSync(path.join(repo, "public/dec14/header.jpg")));
+const dec14Files = [
+    path.join(repo, "content/landing/the-override-ryan-kane.json"),
+    path.join(repo, "content/blog/seven-hours-and-the-override.mdx"),
+    path.join(repo, "src/app/thriller-picks/the-override/page.tsx"),
+].map((file) => fs.readFileSync(file, "utf8"));
+const dec14Text = dec14Files.join("\n");
+for (const needle of [
+    "Liz Sinclair",
+    "Night She Left",
+    "Paige Brooks",
+    "Nominated",
+    "Jane McCray",
+    "The Session",
+    "B0HJS668XN",
+    "B0H9V75G1M",
+    "Book Two",
+    "Book 1",
+    "Book One",
+    "coming soon",
+    "Coming soon",
+    "I'M IN",
+    "I'm in",
+    "FREE COPY",
+    "Want your free copy",
+    "Grok",
+    "Nazarick",
+    "Netherfiend",
+    "Swytch",
+    "MailerLite",
+    "Book Clicker",
+    "\u2014",
+    "\u2013",
+]) {
+    check(`dec14 copy omits ${JSON.stringify(needle)}`, !dec14Text.includes(needle));
+}
+check("dec14 copy keeps the BookFunnel download", dec14Text.includes(HUNTED_BOOKFUNNEL_URL));
 
 if (failed) {
     console.error(`\n${failed} check(s) failed.`);
