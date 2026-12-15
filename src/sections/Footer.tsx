@@ -6,7 +6,7 @@ import ContactModal from "@/components/ContactModal";
 
 const AMAZON_AUTHOR_STORE = "https://www.amazon.com/stores/AJ-Ghost/author/B0HD9D7DRD?ref=ap_rdr&shoppingPortalEnabled=true&ccs_id=5eb73e49-2101-4a5f-b36a-2acfe6ae4c07";
 
-export default function Footer() {
+export default function Footer({ showBookfunnelGiveaway = true }: { showBookfunnelGiveaway?: boolean }) {
     const [isContactOpen, setIsContactOpen] = useState(false);
 
     return (
@@ -110,14 +110,16 @@ export default function Footer() {
                             >
                                 Amazon Author Store
                             </a>
-                            <a
-                                href="https://dl.bookfunnel.com/j4e3jsxfr6"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="px-4 py-2 text-xs font-mono uppercase tracking-wider text-white/30 border border-white/10 rounded-full hover:text-gold-400 hover:border-gold-400/30 transition duration-300"
-                            >
-                                BookFunnel Giveaway
-                            </a>
+                            {showBookfunnelGiveaway ? (
+                                <a
+                                    href="https://dl.bookfunnel.com/j4e3jsxfr6"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="px-4 py-2 text-xs font-mono uppercase tracking-wider text-white/30 border border-white/10 rounded-full hover:text-gold-400 hover:border-gold-400/30 transition duration-300"
+                                >
+                                    BookFunnel Giveaway
+                                </a>
+                            ) : null}
                             <button
                                 type="button"
                                 onClick={() => setIsContactOpen(true)}

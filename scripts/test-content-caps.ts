@@ -2,13 +2,19 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
+    DIGITAL_ASCENT_AMAZON_URL,
     DIGITAL_ASCENT_ARC_URL,
+    DIGITAL_ASCENT_LAUNCH_BLOG_URL,
+    DIGITAL_ASCENT_LAUNCH_LANDING_URL,
+    DIGITAL_ASCENT_REVIEW_URL,
     FORBIDDEN_ASIN,
     FRACTURED_GROUND_KINDLE_URL,
     FRACTURED_GROUND_REVIEW_URL,
+    HUNTED_AMAZON_URL,
     HUNTED_BOOKFUNNEL_URL,
     HUNTED_REVIEW_URL,
     isAllowedAmazonUrl,
+    isLaunchTrackedUrl,
 } from "@/lib/books";
 import { PREVIEW_HELD_STATUS } from "@/lib/content/preview-hold";
 import { geoCatalog, pickGeoHint } from "@/lib/content/geo";
@@ -317,7 +323,10 @@ for (const [label, text] of [["landing", pageSrc], ["essay", postSrc]] as const)
 check("essay links the untracked BookSprout ARC", postSrc.includes(DIGITAL_ASCENT_ARC_URL) && !postSrc.includes(`${DIGITAL_ASCENT_ARC_URL}?`));
 check("essay links HUNTED on BookFunnel", postSrc.includes(HUNTED_BOOKFUNNEL_URL));
 check("essay links FRACTURED GROUND on Kindle", postSrc.includes(FRACTURED_GROUND_KINDLE_URL));
-check("landing uses the book constants", ["DIGITAL_ASCENT_ARC_URL", "HUNTED_BOOKFUNNEL_URL", "FRACTURED_GROUND_KINDLE_URL", "HUNTED_REVIEW_URL", "FRACTURED_GROUND_REVIEW_URL"].every((name) => pageSrc.includes(name)));
+check("landing uses the book constants", ["DIGITAL_ASCENT_AMAZON_URL", "DIGITAL_ASCENT_LAUNCH_LANDING_URL", "DIGITAL_ASCENT_REVIEW_URL", "HUNTED_BOOKFUNNEL_URL", "FRACTURED_GROUND_KINDLE_URL", "HUNTED_REVIEW_URL", "FRACTURED_GROUND_REVIEW_URL"].every((name) => pageSrc.includes(name)));
+check("series page says out now on Amazon", /out now on Amazon in ebook and paperback/i.test(pageSrc));
+check("series page no longer says out now on BookSprout", !/out now on BookSprout/i.test(pageSrc));
+check("series page keeps the HUNTED BookFunnel constant", pageSrc.includes("HUNTED_BOOKFUNNEL_URL"));
 
 const overrideLanding = real.landings.find((page) => page.id === "LP-P08");
 const overridePost = real.posts.find((post) => post.id === "BL-P08");
@@ -374,6 +383,58 @@ for (const needle of [
     check(`dec14 copy omits ${JSON.stringify(needle)}`, !dec14Text.includes(needle));
 }
 check("dec14 copy keeps the BookFunnel download", dec14Text.includes(HUNTED_BOOKFUNNEL_URL));
+
+check("Digital Ascent Amazon product is allowed", isAllowedAmazonUrl(DIGITAL_ASCENT_AMAZON_URL));
+check("Digital Ascent review link allowed", isAllowedAmazonUrl(DIGITAL_ASCENT_REVIEW_URL));
+check("launch landing URL is tracked", isLaunchTrackedUrl(DIGITAL_ASCENT_LAUNCH_LANDING_URL, DIGITAL_ASCENT_AMAZON_URL, "landing"));
+check("launch blog URL is tracked", isLaunchTrackedUrl(DIGITAL_ASCENT_LAUNCH_BLOG_URL, DIGITAL_ASCENT_AMAZON_URL, "blog"));
+check("untracked HUNTED Amazon stays off the general allowlist", !isAllowedAmazonUrl(HUNTED_AMAZON_URL));
+check("blog medium is not a landing CTA", !isLaunchTrackedUrl(DIGITAL_ASCENT_LAUNCH_BLOG_URL, DIGITAL_ASCENT_AMAZON_URL, "landing"));
+
+const hunterLanding = real.landings.find((page) => page.id === "LP-P10");
+const hunterPost = real.posts.find((post) => post.id === "BL-P10");
+check("hunter landing is LP-P10", hunterLanding?.pageKind === "promo_derived" && hunterLanding.route === "/thriller-picks/the-hunter/" && hunterLanding.status === "published");
+check("hunter essay is BL-P10", hunterPost?.slug === "ryan-becomes-the-hunter" && hunterPost.status === "published");
+check("launch pages use Dec 15 midnight", hunterLanding?.publishDate === "2026-12-15" && hunterLanding.publishAt === "2026-12-15T00:00:00Z" && hunterPost?.publishDate === "2026-12-15" && hunterPost.publishAt === "2026-12-15T00:00:00Z");
+check("launch pages are live at midnight", !!hunterLanding && !!hunterPost && isLive(hunterLanding, new Date("2026-12-15T00:00:00Z")) && isLive(hunterPost, new Date("2026-12-15T00:00:00Z")));
+check("launch pages stay offline a second earlier", !!hunterLanding && !!hunterPost && !isLive(hunterLanding, new Date("2026-12-14T23:59:59Z")) && !isLive(hunterPost, new Date("2026-12-14T23:59:59Z")));
+check("hunter landing intro stays short", !!hunterLanding && wordCount(hunterLanding.intro) >= 150 && wordCount(hunterLanding.intro) <= 250);
+check("hunter essay stays short", !!hunterPost && hunterPost.wordCount >= 350 && hunterPost.wordCount <= 500);
+check("hunter CTA is tracked Amazon", hunterLanding?.cta.url === DIGITAL_ASCENT_LAUNCH_LANDING_URL && hunterPost?.cta.url === DIGITAL_ASCENT_LAUNCH_BLOG_URL);
+check("hunter HUNTED card is the prequel on Amazon", !!hunterLanding?.ownBooks.some((book) => book.title === "HUNTED" && book.cover === "/haunted-cover.jpg" && book.url.startsWith(HUNTED_AMAZON_URL) && /The Ryan Kane Series Prequel/.test(`${book.kicker} ${book.alt}`)));
+check("hunter review link is untracked", hunterLanding?.reviewLink?.url === DIGITAL_ASCENT_REVIEW_URL);
+const dec15 = publicPaths(real, new Date("2026-12-15T00:05:00Z")).map((item) => item.path);
+check("sitemap includes the hunter landing and essay", dec15.includes("/thriller-picks/the-hunter/") && dec15.includes("/blog/ryan-becomes-the-hunter/"));
+check("Dec 14 sitemap omits the hunter pages", !publicPaths(real, new Date("2026-12-14T23:00:00Z")).some((item) => item.path === "/thriller-picks/the-hunter/" || item.path === "/blog/ryan-becomes-the-hunter/"));
+const dec15Files = [
+    path.join(repo, "content/landing/the-hunter.json"),
+    path.join(repo, "content/blog/ryan-becomes-the-hunter.mdx"),
+    path.join(repo, "src/app/thriller-picks/the-hunter/page.tsx"),
+].map((file) => fs.readFileSync(file, "utf8"));
+const dec15Text = dec15Files.join("\n");
+for (const needle of [
+    "bookfunnel.com",
+    "B0HJS668XN",
+    "coming soon",
+    "Coming soon",
+    "I'M IN",
+    "I'm in",
+    "FREE COPY",
+    "Dana Fischer",
+    "FBI",
+    "Afghanistan",
+    "Nazarick",
+    "Netherfiend",
+    "Swytch",
+    "MailerLite",
+    "Grok",
+    "Book Clicker",
+    "\u2014",
+    "\u2013",
+]) {
+    check(`dec15 launch copy omits ${JSON.stringify(needle)}`, !dec15Text.includes(needle));
+}
+check("dec15 launch copy keeps the Amazon product", dec15Text.includes("B0HVLDBPVS"));
 
 if (failed) {
     console.error(`\n${failed} check(s) failed.`);
