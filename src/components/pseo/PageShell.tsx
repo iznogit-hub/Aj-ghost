@@ -13,6 +13,7 @@ export function PageShell({
     width?: "wide" | "narrow";
 }) {
     const measure = width === "narrow" ? "max-w-3xl" : "max-w-5xl";
+    const showBookfunnelGiveaway = currentPath !== "/thriller-picks/the-hunter/" && currentPath !== "/blog/ryan-becomes-the-hunter/";
     return (
         <div className="min-h-screen bg-navy-950 text-white selection:bg-gold-400 selection:text-navy-950">
             <Navbar />
@@ -22,7 +23,7 @@ export function PageShell({
                     {children}
                 </div>
             </main>
-            <Footer />
+            <Footer showBookfunnelGiveaway={showBookfunnelGiveaway} />
         </div>
     );
 }

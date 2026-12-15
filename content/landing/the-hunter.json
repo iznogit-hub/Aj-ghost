@@ -1,0 +1,103 @@
+{
+  "id": "LP-P10",
+  "type": "landing_page",
+  "slug": "the-hunter",
+  "url_path": "/thriller-picks/the-hunter/",
+  "page_kind": "promo_derived",
+  "state": null,
+  "city": null,
+  "search_intent": "Readers who want Digital Ascent on Amazon, the Ryan Kane book where Ryan becomes the hunter",
+  "target_keyword": "Digital Ascent out now on Amazon",
+  "title": "Digital Ascent Is Out Now on Amazon | AJ Ghost",
+  "meta_description": "Digital Ascent is out now on Amazon in ebook and paperback. Skull trained Ryan, and now Ryan becomes the hunter. Did he build the work, or were the memories planted?",
+  "h1": "Skull trained Ryan. Now Ryan becomes the hunter.",
+  "intro": "Digital Ascent is out now on Amazon in ebook and paperback. Ryan Kane Book Three is the next layer of his story, and it is ready for you now. Ryan is building something in secret, and someone is watching every move he makes.\n\nSkull trained Ryan. Now Ryan becomes the hunter. He turns the lessons outward and goes after the man who trained him. I will not settle the question under that turn. Did Ryan build the hidden work, or did Skull plant false memories so Ryan would believe the work was his?\n\nThe cracks are spreading. Every trail leads back to Ryan. An override sits in the code, and only Skull can fire it. Claire audits each decision Ryan makes. While the secret build continues, she gathers evidence against him. Red cameras, hooded figures, and a lone man on a glass bridge carry that same watchfulness.\n\nHUNTED is The Ryan Kane Series Prequel, and Amazon is where that book sits. FRACTURED GROUND is on Amazon as well. Its card asks a short question: rescue, or a better kind of trap? The essay linked below stays with the hunt. The series card lives on the Digital Ascent page. When you finish the new book, an honest review on Amazon helps the next reader decide. You can also close the book and write nothing.",
+  "local_angle": {
+    "label": "The hunter",
+    "description": "Launch day for Digital Ascent on Amazon, with Ryan hunting the man who trained him."
+  },
+  "hunted_hook": {
+    "text": "Skull trained Ryan. Now Ryan becomes the hunter.",
+    "source": "Digital Ascent launch note"
+  },
+  "microbook_id": "MB05",
+  "outline_h2": [
+    "Out now on Amazon",
+    "The hunter",
+    "The Ryan Kane Series Prequel",
+    "Leave an Honest Review"
+  ],
+  "og_image": "/dec15-da-launch/da-cover-hero.jpg",
+  "header_art": "/dec15-da-launch/da-cover-hero.jpg",
+  "cta": {
+    "text": "Get Digital Ascent on Amazon",
+    "url": "https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec15_da_launch"
+  },
+  "secondary_links": [
+    {
+      "text": "Get HUNTED on Amazon",
+      "url": "https://www.amazon.com/dp/B0H9V75G1M?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec15_da_launch"
+    },
+    {
+      "text": "Get FRACTURED GROUND on Amazon",
+      "url": "https://www.amazon.com/dp/B0H9SXX81F?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec15_da_launch"
+    }
+  ],
+  "review_link": {
+    "text": "Leave an Honest Review",
+    "url": "https://www.amazon.com/review/create-review?asin=B0HVLDBPVS"
+  },
+  "books": [
+    {
+      "title": "Digital Ascent",
+      "kicker": "Ryan Kane Book Three. Out now on Amazon in ebook and paperback.",
+      "hook": "Skull trained Ryan. Now Ryan becomes the hunter.",
+      "blurb": "Ryan is building something in secret while someone watches every move. Out now on Amazon in ebook and paperback.",
+      "cta": "Get Digital Ascent on Amazon",
+      "cover": "/dec15-da-launch/cover-digital-ascent.jpg",
+      "alt": "Cover of Digital Ascent by AJ Ghost, Ryan Kane Book Three",
+      "url": "https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec15_da_launch"
+    },
+    {
+      "title": "HUNTED",
+      "kicker": "The Ryan Kane Series Prequel. On Amazon.",
+      "hook": "He lost seven hours. Somebody else was awake for all of them.",
+      "blurb": "The Ryan Kane Series Prequel. Seven hours are missing, and somebody else was awake for them.",
+      "cta": "Get HUNTED on Amazon",
+      "cover": "/haunted-cover.jpg",
+      "alt": "Cover of HUNTED by AJ Ghost, The Ryan Kane Series Prequel",
+      "url": "https://www.amazon.com/dp/B0H9V75G1M?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec15_da_launch"
+    },
+    {
+      "title": "FRACTURED GROUND",
+      "kicker": "A Ryan Kane novel. On Amazon.",
+      "hook": "Rescue, or a better kind of trap?",
+      "blurb": "Help and control start to sound alike.",
+      "cta": "Get FRACTURED GROUND on Amazon",
+      "cover": "/fractured-ground.jpg",
+      "alt": "Cover of FRACTURED GROUND by AJ Ghost, a Ryan Kane novel",
+      "url": "https://www.amazon.com/dp/B0H9SXX81F?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec15_da_launch"
+    }
+  ],
+  "internal_links": [
+    {
+      "text": "Ryan becomes the hunter",
+      "url": "/blog/ryan-becomes-the-hunter/",
+      "kind": "internal_blog"
+    },
+    {
+      "text": "More about Digital Ascent",
+      "url": "/digital-ascent/",
+      "kind": "internal"
+    },
+    {
+      "text": "Vacancy, a short story",
+      "url": "/free-reads/vacancy/",
+      "kind": "internal_free_read"
+    }
+  ],
+  "status": "published",
+  "example": false,
+  "publish_date": "2026-12-15",
+  "publish_at": "2026-12-15T00:00:00Z"
+}

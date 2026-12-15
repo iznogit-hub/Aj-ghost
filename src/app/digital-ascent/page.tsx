@@ -6,7 +6,9 @@ import { JsonLd } from "@/components/pseo/JsonLd";
 import { PageShell } from "@/components/pseo/PageShell";
 import {
     AUTHOR_NAME,
-    DIGITAL_ASCENT_ARC_URL,
+    DIGITAL_ASCENT_AMAZON_URL,
+    DIGITAL_ASCENT_LAUNCH_LANDING_URL,
+    DIGITAL_ASCENT_REVIEW_URL,
     DIGITAL_ASCENT_TITLE,
     FRACTURED_GROUND_KINDLE_URL,
     FRACTURED_GROUND_REVIEW_URL,
@@ -22,8 +24,8 @@ const display = Barlow_Condensed({ subsets: ["latin"], weight: ["700"], display:
 const reading = Bitter({ subsets: ["latin"], weight: ["400", "700"], display: "swap" });
 const mono = Martian_Mono({ subsets: ["latin"], weight: ["400", "700"], display: "swap" });
 
-const title = "Digital Ascent is out now on BookSprout | AJ Ghost";
-const description = "Read the Digital Ascent ARC on BookSprout. HUNTED is free on BookFunnel, and FRACTURED GROUND is on Kindle.";
+const title = "Digital Ascent is out now on Amazon | AJ Ghost";
+const description = "Digital Ascent is out now on Amazon in ebook and paperback. HUNTED is free on BookFunnel, and FRACTURED GROUND is on Kindle.";
 
 const HUNTED_LINES = [
     "The envelope sat on the passenger seat. Accusing me. Taunting me.",
@@ -51,13 +53,13 @@ export const metadata: Metadata = {
         url: OXBLOOD_LANDING_PATH,
         siteName: AUTHOR_NAME,
         type: "website",
-        images: [{ url: "/digital-ascent/oxblood-signal-header.jpg", width: 1200, height: 500, alt: "Oxblood Signal header: a dark room, a cyan laptop glow, and a closet ajar." }],
+        images: [{ url: "/dec15-da-launch/da-cover-hero.jpg", width: 1200, height: 900, alt: "Digital Ascent book cover: the cracked stone title above a lone man on a glowing cyan glass bridge, hooded figures, red security cameras and embers, by AJ Ghost" }],
     },
     twitter: {
         card: "summary_large_image",
         title,
         description,
-        images: ["/digital-ascent/oxblood-signal-header.jpg"],
+        images: ["/dec15-da-launch/da-cover-hero.jpg"],
     },
 };
 
@@ -83,8 +85,8 @@ export default function DigitalAscentPage() {
                 "@type": "Book",
                 name: DIGITAL_ASCENT_TITLE,
                 author: { "@type": "Person", name: AUTHOR_NAME },
-                description: "Ryan Kane Book Three. Out now as a free advance reader copy on BookSprout.",
-                url: DIGITAL_ASCENT_ARC_URL,
+                description: "Ryan Kane Book Three. Out now on Amazon in ebook and paperback.",
+                url: DIGITAL_ASCENT_AMAZON_URL,
             },
             {
                 "@type": "Book",
@@ -109,15 +111,15 @@ export default function DigitalAscentPage() {
             <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Digital Ascent" }]} />
             <article className="overflow-hidden rounded-3xl border border-[#55202f] bg-[#1f0910] text-[#f5f3f6]" style={{ fontFamily: reading.style.fontFamily }}>
                 <img
-                    src="/digital-ascent/oxblood-signal-header.jpg"
-                    alt="Oxblood Signal header: a dark room, a cyan laptop glow, and a closet ajar."
+                    src="/dec15-da-launch/da-cover-hero.jpg"
+                    alt="Digital Ascent book cover: the cracked stone title above a lone man on a glowing cyan glass bridge, hooded figures, red security cameras and embers, by AJ Ghost"
                     width={1200}
-                    height={500}
+                    height={900}
                     className="h-auto w-full"
                 />
                 <div className="px-4 py-6 md:px-8 md:py-8">
                     <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#8ae6f2]" style={{ fontFamily: mono.style.fontFamily }}>
-                        Out now on BookSprout
+                        Out now on Amazon in ebook and paperback
                     </p>
                     <h1 className="mt-3 text-4xl uppercase leading-[0.95] tracking-wide text-[#f5f3f6] md:text-6xl" style={{ fontFamily: display.style.fontFamily }}>
                         When the money vanishes, who will the world blame?
@@ -128,7 +130,7 @@ export default function DigitalAscentPage() {
 
                     <div className="mt-6 space-y-4 text-base leading-7 text-[#f5f3f6] md:text-[1.05rem] md:leading-8">
                         <p>
-                            <a className={linkClass} href={DIGITAL_ASCENT_ARC_URL} target="_blank" rel="noopener noreferrer">Digital Ascent</a>, Ryan Kane Book Three, is out now on BookSprout as an advance reader copy, and you can read it free. Take it at your own pace. When you finish, an honest review on BookSprout is the most useful thing you can give it. Good, bad or mixed, a real opinion helps other readers the most. If you received a free copy, please say so in the review. If you would rather not review, that is fine too.
+                            <a className={linkClass} href={DIGITAL_ASCENT_LAUNCH_LANDING_URL} target="_blank" rel="noopener noreferrer">Digital Ascent</a>, Ryan Kane Book Three, is out now on Amazon in ebook and paperback. Take it at your own pace. When you finish, an honest review on Amazon is the most useful thing you can give it. Good, bad or mixed, a real opinion helps other readers the most. If you would rather not review, that is fine too. <a className={linkClass} href={DIGITAL_ASCENT_REVIEW_URL} target="_blank" rel="noopener noreferrer">Leave an Honest Review</a>.
                         </p>
                         <p>
                             This is the book where Ryan&apos;s world stops being something he can outrun. The trauma he carries, the paranoia, and the questions about what he actually remembers are all still here, and they are sharper than ever.
@@ -142,7 +144,7 @@ export default function DigitalAscentPage() {
                     </div>
 
                     <div className="mt-6 flex flex-col gap-3 md:flex-row md:flex-wrap">
-                        <a className={primaryClass} href={DIGITAL_ASCENT_ARC_URL} target="_blank" rel="noopener noreferrer">Read Digital Ascent free on BookSprout</a>
+                        <a className={primaryClass} href={DIGITAL_ASCENT_LAUNCH_LANDING_URL} target="_blank" rel="noopener noreferrer">Get Digital Ascent on Amazon</a>
                         <a className={quietClass} href={HUNTED_BOOKFUNNEL_URL} target="_blank" rel="noopener noreferrer">Get HUNTED free on BookFunnel</a>
                         <a className={quietClass} href={FRACTURED_GROUND_KINDLE_URL} target="_blank" rel="noopener noreferrer">FRACTURED GROUND on Kindle</a>
                     </div>
@@ -161,7 +163,7 @@ export default function DigitalAscentPage() {
                             />
                             <div>
                                 <h2 className="text-3xl uppercase leading-none tracking-wide" style={{ fontFamily: display.style.fontFamily }}>Digital Ascent</h2>
-                                <p className="mt-2 text-xs uppercase tracking-[0.16em] text-[#b9a0a6]" style={{ fontFamily: mono.style.fontFamily }}>AJ Ghost, Ryan Kane Book Three, out now on BookSprout</p>
+                                <p className="mt-2 text-xs uppercase tracking-[0.16em] text-[#b9a0a6]" style={{ fontFamily: mono.style.fontFamily }}>AJ Ghost, Ryan Kane Book Three, out now on Amazon in ebook and paperback</p>
                                 <p className="mt-4 text-base leading-7 text-[#dcd2d6]">Ryan runs an investment fund that promises to free people from the big banks. Then he finds a hidden override buried deep in the code. Only Skull can activate it. If he does, the money won&apos;t move. It will disappear.</p>
                                 <p className="mt-4 text-base leading-7 text-[#dcd2d6]">Every trail leads back to Ryan. Did he build it, or did Skull plant false memories to make him believe he did?</p>
                             </div>
@@ -240,11 +242,14 @@ export default function DigitalAscentPage() {
                     <section className="mt-10 border-t border-[#55202f] pt-8">
                         <h2 className="text-3xl uppercase leading-none tracking-wide" style={{ fontFamily: display.style.fontFamily }}>Who do you think is guilty?</h2>
                         <p className="mt-4 text-base leading-7 text-[#dcd2d6]">Who do you think is guilty, and what made you decide?</p>
-                        <p className="mt-4 text-base leading-7 text-[#dcd2d6]">Digital Ascent has no Amazon review page. An honest review on BookSprout is the one that helps it. Mention the free copy if you received one. Not reviewing is fine.</p>
+                        <p className="mt-4 text-base leading-7 text-[#dcd2d6]">An honest review on Amazon helps other readers decide if Digital Ascent is for them. Good, bad or mixed, a real opinion is enough. Not reviewing is fine.</p>
+                        <p className="mt-5">
+                            <a className={linkClass} href={DIGITAL_ASCENT_REVIEW_URL} target="_blank" rel="noopener noreferrer">Leave an Honest Review</a>
+                        </p>
                         <p className="mt-6 text-base leading-7">Happy Hunting.</p>
                         <p className="text-base font-bold">AJ Ghost</p>
                         <p className="mt-6 text-sm leading-6 text-[#b9a0a6]">
-                            The same card is written up in the <Link className={linkClass} href={`/blog/${OXBLOOD_BLOG_SLUG}/`}>Oxblood Signal essay</Link>. An earlier note on the advance copy, without this plot card, is the <Link className={linkClass} href="/blog/digital-ascent-arc-booksprout/">Digital Ascent ARC post</Link>.
+                            The same card is written up in the <Link className={linkClass} href={`/blog/${OXBLOOD_BLOG_SLUG}/`}>Oxblood Signal essay</Link>. A shorter note, without this plot card, is the <Link className={linkClass} href="/blog/digital-ascent-arc-booksprout/">earlier Digital Ascent note</Link>.
                         </p>
                     </section>
                 </div>

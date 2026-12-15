@@ -1,4 +1,4 @@
-import { AUTHOR_NAME, HUNTED_BOOKFUNNEL_URL, HUNTED_TITLE, SERIES_NAME } from "@/lib/books";
+import { AUTHOR_NAME, HUNTED_AMAZON_URL, HUNTED_BOOKFUNNEL_URL, HUNTED_TITLE, SERIES_NAME, isDigitalAscentRetailUrl } from "@/lib/books";
 import { PREVIEW_HELD_STATUS } from "@/lib/content/preview-hold";
 import { siteUrl } from "@/lib/site";
 import type { BlogPost, LandingPage, MicroBook } from "@/lib/content/types";
@@ -105,7 +105,17 @@ export function postJsonLd(post: BlogPost) {
                 publisher: { "@type": "Organization", name: AUTHOR_NAME, url: base },
                 mainEntityOfPage: url,
             },
-            bookNode(`${url}#hunted`, HUNTED_TITLE, `${SERIES_NAME}. Free on BookFunnel.`, HUNTED_BOOKFUNNEL_URL, "0"),
+            isDigitalAscentRetailUrl(post.cta.url)
+                ? {
+                    "@type": "Book",
+                    "@id": `${url}#hunted`,
+                    name: HUNTED_TITLE,
+                    author: { "@type": "Person", name: AUTHOR_NAME },
+                    description: "The Ryan Kane Series Prequel.",
+                    url: HUNTED_AMAZON_URL,
+                    bookSeries: { "@type": "BookSeries", name: SERIES_NAME },
+                }
+                : bookNode(`${url}#hunted`, HUNTED_TITLE, `${SERIES_NAME}. Free on BookFunnel.`, HUNTED_BOOKFUNNEL_URL, "0"),
             {
                 "@type": "BreadcrumbList",
                 itemListElement: [

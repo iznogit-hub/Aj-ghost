@@ -1,4 +1,8 @@
-/** Canonical book links for new pages. HUNTED is always the BookFunnel download. */
+/**
+ * Canonical book links.
+ * Existing pages keep HUNTED on BookFunnel.
+ * Digital Ascent Amazon launch pages may link HUNTED on Amazon instead.
+ */
 export const HUNTED_BOOKFUNNEL_URL = "https://dl.bookfunnel.com/j4e3jsxfr6";
 export const FRACTURED_GROUND_KINDLE_URL = "https://www.amazon.com/dp/B0H9SXX81F";
 export const SHE_WAS_NEVER_ALONE_URL = "https://www.amazon.com/dp/B0HP5BB2Q5";
@@ -26,13 +30,26 @@ export const PHANTOM_ORCHESTRA_URL = "https://buy.bookfunnel.com/2rlreacidw";
 export const WOMAN_BEHIND_THE_WALLS_URL = "https://dl.bookfunnel.com/amneue6hks";
 export const DIGITAL_ASCENT_ARC_URL =
     "https://booksprout.co/reviewer/review-copy/view/333083/digital-ascent-book-three-in-the-ryan-kane-series";
+/** Public Amazon product page for Digital Ascent (ebook and paperback). */
+export const DIGITAL_ASCENT_AMAZON_URL = "https://www.amazon.com/dp/B0HVLDBPVS";
+/** HUNTED on Amazon. Allowed on Digital Ascent launch pages only, never the retired ASIN. */
+export const HUNTED_AMAZON_URL = "https://www.amazon.com/dp/B0H9V75G1M";
 export const HUNTED_REVIEW_URL = "https://www.amazon.com/review/create-review?asin=B0H9V75G1M";
 export const FRACTURED_GROUND_REVIEW_URL = "https://www.amazon.com/review/create-review?asin=B0H9SXX81F";
+export const DIGITAL_ASCENT_REVIEW_URL = "https://www.amazon.com/review/create-review?asin=B0HVLDBPVS";
+
+export const LAUNCH_UTM_SOURCE = "ajghost_site";
+export const LAUNCH_UTM_CAMPAIGN = "dec15_da_launch";
+export const DIGITAL_ASCENT_LAUNCH_LANDING_URL =
+    "https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec15_da_launch";
+export const DIGITAL_ASCENT_LAUNCH_BLOG_URL =
+    "https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=blog&utm_campaign=dec15_da_launch";
 
 /** Retired ASIN. Must never appear in content, metadata, or new links. */
 export const FORBIDDEN_ASIN = "B0HJS668XN";
 
 const ALLOWED_AMAZON_URLS = new Set([
+    DIGITAL_ASCENT_AMAZON_URL,
     FRACTURED_GROUND_KINDLE_URL,
     SHE_WAS_NEVER_ALONE_URL,
     THE_DEVOTED_LIE_URL,
@@ -53,9 +70,9 @@ export function bareUrl(url: string): string {
     return url.replace(/[),.;]+$/, "").split("?")[0].replace(/\/$/, "");
 }
 
-const ALLOWED_REVIEW_ASINS = new Set(["B0H9V75G1M", "B0H9SXX81F"]);
+const ALLOWED_REVIEW_ASINS = new Set(["B0H9V75G1M", "B0H9SXX81F", "B0HVLDBPVS"]);
 
-/** Untracked Amazon review links for HUNTED and FRACTURED GROUND only. Digital Ascent has none. */
+/** Untracked Amazon review links for HUNTED, FRACTURED GROUND, and Digital Ascent. */
 export function isAllowedReviewUrl(url: string): boolean {
     try {
         const parsed = new URL(url);
@@ -99,10 +116,44 @@ export function isAllowedPartnerPickUrl(url: string): boolean {
     return false;
 }
 
-/** HUNTED stays on BookFunnel. FRACTURED GROUND may carry a query string. Digital Ascent stays untracked. */
+export function isDigitalAscentRetailUrl(url: string): boolean {
+    return bareUrl(url) === DIGITAL_ASCENT_AMAZON_URL;
+}
+
+export function isHuntedRetailUrl(url: string): boolean {
+    return bareUrl(url) === HUNTED_AMAZON_URL;
+}
+
+/**
+ * Amazon product link with only the Dec 15 launch UTMs.
+ * Medium is landing or blog. Any other query parameter fails.
+ */
+export function isLaunchTrackedUrl(url: string, productUrl: string, medium: "landing" | "blog"): boolean {
+    if (url.toUpperCase().includes(FORBIDDEN_ASIN)) return false;
+    if (bareUrl(url) !== bareUrl(productUrl)) return false;
+    try {
+        const parsed = new URL(url);
+        if (parsed.protocol !== "https:") return false;
+        const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+        if (host !== "amazon.com") return false;
+        const keys = [...parsed.searchParams.keys()];
+        const expected = ["utm_source", "utm_medium", "utm_campaign"];
+        if (keys.length !== expected.length || expected.some((key) => !keys.includes(key))) return false;
+        return (
+            parsed.searchParams.get("utm_source") === LAUNCH_UTM_SOURCE &&
+            parsed.searchParams.get("utm_medium") === medium &&
+            parsed.searchParams.get("utm_campaign") === LAUNCH_UTM_CAMPAIGN
+        );
+    } catch {
+        return false;
+    }
+}
+
+/** BookFunnel HUNTED, Amazon HUNTED, Kindle FRACTURED GROUND, the BookSprout ARC, or Amazon Digital Ascent. */
 export function isOwnPromoBookUrl(url: string): boolean {
-    if (isHuntedUrl(url)) return true;
+    if (isHuntedUrl(url) || isHuntedRetailUrl(url)) return true;
     if (bareUrl(url) === FRACTURED_GROUND_KINDLE_URL) return true;
+    if (isDigitalAscentRetailUrl(url)) return true;
     try {
         const parsed = new URL(url);
         if (parsed.search || parsed.hash) return false;

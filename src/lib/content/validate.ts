@@ -1,10 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
+    DIGITAL_ASCENT_AMAZON_URL,
     DIGITAL_ASCENT_ARC_URL,
+    DIGITAL_ASCENT_REVIEW_URL,
     FORBIDDEN_ASIN,
     FRACTURED_GROUND_KINDLE_URL,
     FRACTURED_GROUND_REVIEW_URL,
+    HUNTED_AMAZON_URL,
     HUNTED_BOOKFUNNEL_URL,
     SHE_WAS_NEVER_ALONE_URL,
     THE_DEVOTED_LIE_URL,
@@ -28,7 +31,10 @@ import {
     bareUrl,
     isAllowedAmazonUrl,
     isAllowedPartnerPickUrl,
+    isDigitalAscentRetailUrl,
+    isHuntedRetailUrl,
     isHuntedUrl,
+    isLaunchTrackedUrl,
     isOwnPromoBookUrl,
 } from "@/lib/books";
 import { parseBlogFile, parseCityCoords, parseLandingFile, parseMicrobookFile, parseStates } from "@/lib/content/parse";
@@ -170,25 +176,30 @@ function validateLandings(landings: LandingPage[], books: MicroBook[], states: S
                 errors.push(`${page.file}: url_path must be /thriller-picks/{theme}/.`);
             }
             if (page.picks.length) errors.push(`${page.file}: promo pages cannot include partner picks.`);
+            const retail = isRetailLaunchLanding(page);
             const ownTitles = new Set<string>();
             for (const book of page.ownBooks) {
                 if (!isOwnPromoBookUrl(book.url)) {
                     errors.push(`${page.file}: book "${book.title}" must use a HUNTED, FRACTURED GROUND, or Digital Ascent link.`);
                 }
-                if (/hunted/i.test(book.title) && !isHuntedUrl(book.url)) {
+                if (!retail && /hunted/i.test(book.title) && !isHuntedUrl(book.url)) {
                     errors.push(`${page.file}: HUNTED must use the BookFunnel link, not Amazon.`);
                 }
                 if (ownTitles.has(book.title)) errors.push(`${page.file}: book "${book.title}" is repeated.`);
                 ownTitles.add(book.title);
             }
-            const hasHunted = page.ownBooks.some((book) => isHuntedUrl(book.url));
-            const hasGround = page.ownBooks.some((book) => bareUrl(book.url) === FRACTURED_GROUND_KINDLE_URL);
-            const hasAscent = page.ownBooks.some((book) => bareUrl(book.url) === bareUrl(DIGITAL_ASCENT_ARC_URL) && !book.url.includes("?"));
-            if (!hasHunted || !hasGround || !hasAscent) {
-                errors.push(`${page.file}: promo pages must link HUNTED on BookFunnel, FRACTURED GROUND on Kindle, and the untracked Digital Ascent ARC.`);
-            }
-            if (page.reviewLink && page.reviewLink.url !== FRACTURED_GROUND_REVIEW_URL) {
-                errors.push(`${page.file}: review_link must be the untracked FRACTURED GROUND review URL.`);
+            if (retail) {
+                errors.push(...retailLaunchLandingErrors(page));
+            } else {
+                const hasHunted = page.ownBooks.some((book) => isHuntedUrl(book.url));
+                const hasGround = page.ownBooks.some((book) => bareUrl(book.url) === FRACTURED_GROUND_KINDLE_URL);
+                const hasAscent = page.ownBooks.some((book) => bareUrl(book.url) === bareUrl(DIGITAL_ASCENT_ARC_URL) && !book.url.includes("?"));
+                if (!hasHunted || !hasGround || !hasAscent) {
+                    errors.push(`${page.file}: promo pages must link HUNTED on BookFunnel, FRACTURED GROUND on Kindle, and the untracked Digital Ascent ARC.`);
+                }
+                if (page.reviewLink && page.reviewLink.url !== FRACTURED_GROUND_REVIEW_URL) {
+                    errors.push(`${page.file}: review_link must be the untracked FRACTURED GROUND review URL.`);
+                }
             }
         } else {
             const expectedPath = landingPath(page.stateCode, page.pageKind === "state_hub" ? null : page.cityName);
@@ -237,14 +248,25 @@ function validateLandings(landings: LandingPage[], books: MicroBook[], states: S
         if (page.example && page.intro && !includesPhrase(page.intro, "example")) {
             errors.push(`${page.file}: example pages must say "example" in the intro.`);
         }
-        if (!isHuntedUrl(page.cta.url)) {
-            errors.push(`${page.file}: cta.url must be ${HUNTED_BOOKFUNNEL_URL} (a query string for tracking is fine).`);
-        }
-        if (page.cta.urlTracked && !isHuntedUrl(page.cta.urlTracked)) {
-            errors.push(`${page.file}: cta.url_tracked must stay on the HUNTED BookFunnel link.`);
+        const retailLaunch = page.pageKind === "promo_derived" && isRetailLaunchLanding(page);
+        if (retailLaunch) {
+            if (!isLaunchTrackedUrl(page.cta.url, DIGITAL_ASCENT_AMAZON_URL, "landing")) {
+                errors.push(`${page.file}: cta.url must be the Digital Ascent Amazon link with utm_source=ajghost_site, utm_medium=landing, and utm_campaign=dec15_da_launch.`);
+            }
+            if (page.cta.urlTracked && !isLaunchTrackedUrl(page.cta.urlTracked, DIGITAL_ASCENT_AMAZON_URL, "landing")) {
+                errors.push(`${page.file}: cta.url_tracked must stay on the tracked Digital Ascent Amazon link.`);
+            }
+        } else {
+            if (!isHuntedUrl(page.cta.url)) {
+                errors.push(`${page.file}: cta.url must be ${HUNTED_BOOKFUNNEL_URL} (a query string for tracking is fine).`);
+            }
+            if (page.cta.urlTracked && !isHuntedUrl(page.cta.urlTracked)) {
+                errors.push(`${page.file}: cta.url_tracked must stay on the HUNTED BookFunnel link.`);
+            }
         }
         for (const link of page.secondaryLinks) {
-            if (!isAllowedAmazonUrl(link.url) && stripUrl(link.url) !== DIGITAL_ASCENT_ARC_URL) {
+            const huntedRetail = retailLaunch && isLaunchTrackedUrl(link.url, HUNTED_AMAZON_URL, "landing");
+            if (!isAllowedAmazonUrl(link.url) && stripUrl(link.url) !== DIGITAL_ASCENT_ARC_URL && !huntedRetail) {
                 errors.push(`${page.file}: secondary link ${link.url} is not an allowed book link.`);
             }
         }
@@ -313,11 +335,18 @@ function validatePosts(posts: BlogPost[]): string[] {
         if (!/\]\((\/free-thriller\/|\/free-reads\/|\/blog\/)/.test(post.body)) {
             errors.push(`${post.file}: body must link to a /free-thriller/, /free-reads/, or /blog/ URL.`);
         }
-        if (!post.body.includes("<BookCta") && !post.body.includes(HUNTED_BOOKFUNNEL_URL)) {
-            errors.push(`${post.file}: include <BookCta /> or the HUNTED BookFunnel URL.`);
-        }
-        if (post.cta.url && !isHuntedUrl(post.cta.url) && !isUntrackedDigitalAscentUrl(post.cta.url)) {
-            errors.push(`${post.file}: cta.url must be the HUNTED BookFunnel link or the untracked Digital Ascent ARC link.`);
+        if (isRetailLaunchPost(post)) {
+            errors.push(...retailLaunchPostErrors(post));
+        } else {
+            if (!post.body.includes("<BookCta") && !post.body.includes(HUNTED_BOOKFUNNEL_URL)) {
+                errors.push(`${post.file}: include <BookCta /> or the HUNTED BookFunnel URL.`);
+            }
+            if (post.cta.url && !isHuntedUrl(post.cta.url) && !isUntrackedDigitalAscentUrl(post.cta.url)) {
+                errors.push(`${post.file}: cta.url must be the HUNTED BookFunnel link or the untracked Digital Ascent ARC link.`);
+            }
+            if (post.body.includes(HUNTED_AMAZON_URL) || post.internalLinks.some((link) => isHuntedRetailUrl(link.url))) {
+                errors.push(`${post.file}: HUNTED stays on BookFunnel except on a Digital Ascent Amazon launch post.`);
+            }
         }
         if (post.example && !includesPhrase(`${post.title} ${post.body.slice(0, 500)}`, "example")) {
             errors.push(`${post.file}: example posts must say "example" in the title or opening.`);
@@ -342,10 +371,21 @@ function scanRawContent(root: string): string[] {
             errors.push(`${relPath}: contains forbidden ASIN ${FORBIDDEN_ASIN}.`);
         }
         const amazon = text.match(/https?:\/\/(?:www\.)?amazon\.com\/[^\s)"']+/gi) ?? [];
+        const medium = relPath.startsWith("content/blog/") ? "blog" : relPath.startsWith("content/landing/") ? "landing" : null;
+        const retailFile = text.includes(DIGITAL_ASCENT_AMAZON_URL);
         for (const url of amazon) {
-            if (!isAllowedAmazonUrl(url)) {
-                errors.push(`${relPath}: Amazon URL ${stripUrl(url)} is not allowed. HUNTED uses BookFunnel. Other Amazon links must be Fractured Ground or a named partner book.`);
-            }
+            if (isAllowedAmazonUrl(url)) continue;
+            const huntedOnLaunch = Boolean(
+                retailFile
+                && medium
+                && !text.toLowerCase().includes("bookfunnel.com")
+                && isLaunchTrackedUrl(url, HUNTED_AMAZON_URL, medium),
+            );
+            if (huntedOnLaunch) continue;
+            errors.push(`${relPath}: Amazon URL ${stripUrl(url)} is not allowed. HUNTED uses BookFunnel, except the tracked Amazon link on a Digital Ascent launch page. Other Amazon links must be Digital Ascent, Fractured Ground, or a named partner book.`);
+        }
+        if (retailFile && text.toLowerCase().includes("bookfunnel.com")) {
+            errors.push(`${relPath}: Amazon launch pages cannot include a BookFunnel link.`);
         }
         if (text.includes("booksprout.co") && !text.includes(DIGITAL_ASCENT_ARC_URL)) {
             errors.push(`${relPath}: BookSprout links must use the Digital Ascent ARC URL.`);
@@ -393,6 +433,122 @@ function partnerCount(text: string, partner: string): number {
         return count;
     }
     return text.split(partner).length - 1;
+}
+
+function isRetailLaunchLanding(page: LandingPage): boolean {
+    if (isDigitalAscentRetailUrl(page.cta.url)) return true;
+    return page.ownBooks.some((book) => /digital ascent/i.test(book.title) && isDigitalAscentRetailUrl(book.url));
+}
+
+function isRetailLaunchPost(post: BlogPost): boolean {
+    return isDigitalAscentRetailUrl(post.cta.url);
+}
+
+function proseWithoutLinks(text: string): string {
+    return text.replace(/!\[[^\]]*]\([^)]*\)/g, " ").replace(/\[[^\]]*]\([^)]*\)/g, " ");
+}
+
+/** Amazon launch pages sell Digital Ascent. They do not replace the BookFunnel rule on older promos. */
+function retailLaunchLandingErrors(page: LandingPage): string[] {
+    const errors: string[] = [];
+    const file = page.file;
+    const ascent = page.ownBooks.find((book) => /digital ascent/i.test(book.title));
+    const hunted = page.ownBooks.find((book) => /^hunted$/i.test(book.title));
+    const ground = page.ownBooks.find((book) => /fractured ground/i.test(book.title));
+    if (!ascent || !isLaunchTrackedUrl(ascent.url, DIGITAL_ASCENT_AMAZON_URL, "landing")) {
+        errors.push(`${file}: Digital Ascent must use the tracked Amazon link (utm_medium=landing, utm_campaign=dec15_da_launch).`);
+    }
+    if (!hunted || !isLaunchTrackedUrl(hunted.url, HUNTED_AMAZON_URL, "landing")) {
+        errors.push(`${file}: HUNTED on an Amazon launch page must use https://www.amazon.com/dp/B0H9V75G1M with the launch UTMs, not BookFunnel.`);
+    }
+    if (hunted && hunted.cover !== "/haunted-cover.jpg") {
+        errors.push(`${file}: HUNTED must use /haunted-cover.jpg.`);
+    }
+    if (hunted && !`${hunted.kicker} ${hunted.alt} ${hunted.blurb}`.includes("The Ryan Kane Series Prequel")) {
+        errors.push(`${file}: HUNTED must be called "The Ryan Kane Series Prequel".`);
+    }
+    if (!ground || !isLaunchTrackedUrl(ground.url, FRACTURED_GROUND_KINDLE_URL, "landing")) {
+        errors.push(`${file}: FRACTURED GROUND must use the Kindle link with the launch UTMs.`);
+    }
+    const groundCard = ground ? `${ground.kicker} ${ground.hook} ${ground.blurb} ${ground.cta} ${ground.alt}` : "";
+    if (/\bbook\s*(one|two|three|[123])\b/i.test(groundCard)) {
+        errors.push(`${file}: FRACTURED GROUND copy cannot include a book number.`);
+    }
+    const urls = [
+        page.cta.url,
+        page.cta.urlTracked ?? "",
+        ...page.secondaryLinks.map((link) => link.url),
+        ...page.ownBooks.map((book) => book.url),
+        page.reviewLink?.url ?? "",
+        ...page.linkCards.map((link) => link.url),
+        ...page.internalLinks,
+    ];
+    if (urls.some((url) => url.toLowerCase().includes("bookfunnel.com"))) {
+        errors.push(`${file}: Amazon launch pages cannot include a BookFunnel link.`);
+    }
+    if (urls.some((url) => url.toLowerCase().includes("booksprout.co"))) {
+        errors.push(`${file}: Amazon launch pages cannot include a BookSprout link.`);
+    }
+    const prose = [
+        page.title,
+        page.metaDescription,
+        page.h1,
+        page.intro,
+        page.localAngle.label,
+        page.localAngle.description,
+        page.huntedHook.text,
+        page.cta.text,
+        ...page.ownBooks.flatMap((book) => [book.kicker, book.hook, book.blurb, book.cta, book.alt]),
+        ...page.secondaryLinks.map((link) => link.text),
+        ...page.linkCards.map((link) => link.text),
+        page.reviewLink?.text ?? "",
+    ].join("\n");
+    if (/\bfree\b/i.test(prose)) {
+        errors.push(`${file}: Amazon launch pages cannot use the word "free".`);
+    }
+    if (page.reviewLink && page.reviewLink.url !== DIGITAL_ASCENT_REVIEW_URL) {
+        errors.push(`${file}: review_link must be the untracked Digital Ascent Amazon review URL.`);
+    }
+    return errors;
+}
+
+function retailLaunchPostErrors(post: BlogPost): string[] {
+    const errors: string[] = [];
+    if (!isLaunchTrackedUrl(post.cta.url, DIGITAL_ASCENT_AMAZON_URL, "blog")) {
+        errors.push(`${post.file}: cta.url must be the Digital Ascent Amazon link with utm_medium=blog and utm_campaign=dec15_da_launch.`);
+    }
+    if (post.wordCount < 350 || post.wordCount > 500) {
+        errors.push(`${post.file}: Amazon launch posts must be 350–500 words (has ${post.wordCount}).`);
+    }
+    const linkBlob = [post.cta.url, ...post.internalLinks.map((link) => link.url)].join("\n");
+    if (/bookfunnel\.com/i.test(post.body) || /bookfunnel\.com/i.test(linkBlob)) {
+        errors.push(`${post.file}: Amazon launch posts cannot include a BookFunnel link.`);
+    }
+    const prose = [
+        proseWithoutLinks(post.body),
+        post.title,
+        post.metaDescription,
+        post.hook,
+        post.cta.text,
+        ...post.social.xThread,
+        ...post.social.carousel,
+        post.social.shortFormHook,
+        ...post.internalLinks.map((link) => link.text),
+    ].join("\n");
+    if (/\bfree\b/i.test(prose)) {
+        errors.push(`${post.file}: Amazon launch posts cannot use the word "free".`);
+    }
+    const huntedLinks = [
+        ...post.internalLinks.map((link) => link.url),
+        ...(post.body.match(/https?:\/\/(?:www\.)?amazon\.com\/dp\/B0H9V75G1M[^\s)"']*/gi) ?? []),
+    ];
+    for (const url of huntedLinks) {
+        if (!isHuntedRetailUrl(url)) continue;
+        if (!isLaunchTrackedUrl(url, HUNTED_AMAZON_URL, "blog")) {
+            errors.push(`${post.file}: HUNTED links must use the Amazon product URL with utm_medium=blog and utm_campaign=dec15_da_launch.`);
+        }
+    }
+    return errors;
 }
 
 function stripUrl(url: string): string {
