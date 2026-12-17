@@ -40,10 +40,17 @@ export const DIGITAL_ASCENT_REVIEW_URL = "https://www.amazon.com/review/create-r
 
 export const LAUNCH_UTM_SOURCE = "ajghost_site";
 export const LAUNCH_UTM_CAMPAIGN = "dec15_da_launch";
+/** Dec 14–18 Ryan Kane pages. Same UTM shape as the Dec 15 launch, different campaign. */
+export const SWAP_UTM_CAMPAIGN = "dec14_18_swaps";
+export const LAUNCH_UTM_CAMPAIGNS = [LAUNCH_UTM_CAMPAIGN, SWAP_UTM_CAMPAIGN] as const;
 export const DIGITAL_ASCENT_LAUNCH_LANDING_URL =
     "https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec15_da_launch";
 export const DIGITAL_ASCENT_LAUNCH_BLOG_URL =
     "https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=blog&utm_campaign=dec15_da_launch";
+export const DIGITAL_ASCENT_SWAP_LANDING_URL =
+    "https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec14_18_swaps";
+export const DIGITAL_ASCENT_SWAP_BLOG_URL =
+    "https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=blog&utm_campaign=dec14_18_swaps";
 
 /** Retired ASIN. Must never appear in content, metadata, or new links. */
 export const FORBIDDEN_ASIN = "B0HJS668XN";
@@ -125,7 +132,8 @@ export function isHuntedRetailUrl(url: string): boolean {
 }
 
 /**
- * Amazon product link with only the Dec 15 launch UTMs.
+ * Amazon product link with only the launch UTMs.
+ * Campaign is dec15_da_launch or dec14_18_swaps.
  * Medium is landing or blog. Any other query parameter fails.
  */
 export function isLaunchTrackedUrl(url: string, productUrl: string, medium: "landing" | "blog"): boolean {
@@ -139,10 +147,12 @@ export function isLaunchTrackedUrl(url: string, productUrl: string, medium: "lan
         const keys = [...parsed.searchParams.keys()];
         const expected = ["utm_source", "utm_medium", "utm_campaign"];
         if (keys.length !== expected.length || expected.some((key) => !keys.includes(key))) return false;
+        const campaign = parsed.searchParams.get("utm_campaign");
         return (
             parsed.searchParams.get("utm_source") === LAUNCH_UTM_SOURCE &&
             parsed.searchParams.get("utm_medium") === medium &&
-            parsed.searchParams.get("utm_campaign") === LAUNCH_UTM_CAMPAIGN
+            !!campaign &&
+            (LAUNCH_UTM_CAMPAIGNS as readonly string[]).includes(campaign)
         );
     } catch {
         return false;

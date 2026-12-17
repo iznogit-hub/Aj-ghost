@@ -3,6 +3,14 @@ import Footer from "@/sections/Footer";
 import Navbar from "@/sections/Navbar";
 import { GeoHint } from "@/components/pseo/GeoHint";
 
+/** Amazon launch pages hide the footer BookFunnel giveaway. The download stays on every other page. */
+const AMAZON_LAUNCH_PATHS = new Set([
+    "/thriller-picks/the-hunter/",
+    "/blog/ryan-becomes-the-hunter/",
+    "/thriller-picks/every-kindness/",
+    "/blog/every-kindness-has-a-price/",
+]);
+
 export function PageShell({
     children,
     currentPath,
@@ -13,7 +21,7 @@ export function PageShell({
     width?: "wide" | "narrow";
 }) {
     const measure = width === "narrow" ? "max-w-3xl" : "max-w-5xl";
-    const showBookfunnelGiveaway = currentPath !== "/thriller-picks/the-hunter/" && currentPath !== "/blog/ryan-becomes-the-hunter/";
+    const showBookfunnelGiveaway = !AMAZON_LAUNCH_PATHS.has(currentPath);
     return (
         <div className="min-h-screen bg-navy-950 text-white selection:bg-gold-400 selection:text-navy-950">
             <Navbar />

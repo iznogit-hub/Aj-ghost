@@ -251,7 +251,7 @@ function validateLandings(landings: LandingPage[], books: MicroBook[], states: S
         const retailLaunch = page.pageKind === "promo_derived" && isRetailLaunchLanding(page);
         if (retailLaunch) {
             if (!isLaunchTrackedUrl(page.cta.url, DIGITAL_ASCENT_AMAZON_URL, "landing")) {
-                errors.push(`${page.file}: cta.url must be the Digital Ascent Amazon link with utm_source=ajghost_site, utm_medium=landing, and utm_campaign=dec15_da_launch.`);
+                errors.push(`${page.file}: cta.url must be the Digital Ascent Amazon link with utm_source=ajghost_site, utm_medium=landing, and utm_campaign set to dec15_da_launch or dec14_18_swaps.`);
             }
             if (page.cta.urlTracked && !isLaunchTrackedUrl(page.cta.urlTracked, DIGITAL_ASCENT_AMAZON_URL, "landing")) {
                 errors.push(`${page.file}: cta.url_tracked must stay on the tracked Digital Ascent Amazon link.`);
@@ -456,7 +456,7 @@ function retailLaunchLandingErrors(page: LandingPage): string[] {
     const hunted = page.ownBooks.find((book) => /^hunted$/i.test(book.title));
     const ground = page.ownBooks.find((book) => /fractured ground/i.test(book.title));
     if (!ascent || !isLaunchTrackedUrl(ascent.url, DIGITAL_ASCENT_AMAZON_URL, "landing")) {
-        errors.push(`${file}: Digital Ascent must use the tracked Amazon link (utm_medium=landing, utm_campaign=dec15_da_launch).`);
+        errors.push(`${file}: Digital Ascent must use the tracked Amazon link (utm_medium=landing, utm_campaign dec15_da_launch or dec14_18_swaps).`);
     }
     if (!hunted || !isLaunchTrackedUrl(hunted.url, HUNTED_AMAZON_URL, "landing")) {
         errors.push(`${file}: HUNTED on an Amazon launch page must use https://www.amazon.com/dp/B0H9V75G1M with the launch UTMs, not BookFunnel.`);
@@ -509,13 +509,14 @@ function retailLaunchLandingErrors(page: LandingPage): string[] {
     if (page.reviewLink && page.reviewLink.url !== DIGITAL_ASCENT_REVIEW_URL) {
         errors.push(`${file}: review_link must be the untracked Digital Ascent Amazon review URL.`);
     }
+    errors.push(...sharedCampaignErrors(file, urls));
     return errors;
 }
 
 function retailLaunchPostErrors(post: BlogPost): string[] {
     const errors: string[] = [];
     if (!isLaunchTrackedUrl(post.cta.url, DIGITAL_ASCENT_AMAZON_URL, "blog")) {
-        errors.push(`${post.file}: cta.url must be the Digital Ascent Amazon link with utm_medium=blog and utm_campaign=dec15_da_launch.`);
+        errors.push(`${post.file}: cta.url must be the Digital Ascent Amazon link with utm_medium=blog and utm_campaign set to dec15_da_launch or dec14_18_swaps.`);
     }
     if (post.wordCount < 350 || post.wordCount > 500) {
         errors.push(`${post.file}: Amazon launch posts must be 350–500 words (has ${post.wordCount}).`);
@@ -545,10 +546,29 @@ function retailLaunchPostErrors(post: BlogPost): string[] {
     for (const url of huntedLinks) {
         if (!isHuntedRetailUrl(url)) continue;
         if (!isLaunchTrackedUrl(url, HUNTED_AMAZON_URL, "blog")) {
-            errors.push(`${post.file}: HUNTED links must use the Amazon product URL with utm_medium=blog and utm_campaign=dec15_da_launch.`);
+            errors.push(`${post.file}: HUNTED links must use the Amazon product URL with utm_medium=blog and utm_campaign set to dec15_da_launch or dec14_18_swaps.`);
         }
     }
+    const bodyAmazon = post.body.match(/https?:\/\/(?:www\.)?amazon\.com\/[^\s)"']+/gi) ?? [];
+    errors.push(...sharedCampaignErrors(post.file, [post.cta.url, ...post.internalLinks.map((link) => link.url), ...bodyAmazon]));
     return errors;
+}
+
+function sharedCampaignErrors(file: string, urls: string[]): string[] {
+    const campaigns = new Set<string>();
+    for (const url of urls) {
+        if (!url.includes("utm_campaign")) continue;
+        try {
+            const campaign = new URL(url).searchParams.get("utm_campaign");
+            if (campaign) campaigns.add(campaign);
+        } catch {
+            // Relative site paths are not campaign links.
+        }
+    }
+    if (campaigns.size > 1) {
+        return [`${file}: Amazon buy links must share one utm_campaign.`];
+    }
+    return [];
 }
 
 function stripUrl(url: string): string {

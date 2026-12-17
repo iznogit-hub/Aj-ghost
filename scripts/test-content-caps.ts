@@ -6,6 +6,8 @@ import {
     DIGITAL_ASCENT_ARC_URL,
     DIGITAL_ASCENT_LAUNCH_BLOG_URL,
     DIGITAL_ASCENT_LAUNCH_LANDING_URL,
+    DIGITAL_ASCENT_SWAP_BLOG_URL,
+    DIGITAL_ASCENT_SWAP_LANDING_URL,
     DIGITAL_ASCENT_REVIEW_URL,
     FORBIDDEN_ASIN,
     FRACTURED_GROUND_KINDLE_URL,
@@ -435,6 +437,74 @@ for (const needle of [
     check(`dec15 launch copy omits ${JSON.stringify(needle)}`, !dec15Text.includes(needle));
 }
 check("dec15 launch copy keeps the Amazon product", dec15Text.includes("B0HVLDBPVS"));
+
+check("swap landing URL is tracked", isLaunchTrackedUrl(DIGITAL_ASCENT_SWAP_LANDING_URL, DIGITAL_ASCENT_AMAZON_URL, "landing"));
+check("swap blog URL is tracked", isLaunchTrackedUrl(DIGITAL_ASCENT_SWAP_BLOG_URL, DIGITAL_ASCENT_AMAZON_URL, "blog"));
+check("swap blog medium is not a landing CTA", !isLaunchTrackedUrl(DIGITAL_ASCENT_SWAP_BLOG_URL, DIGITAL_ASCENT_AMAZON_URL, "landing"));
+check("unknown campaign is not a launch URL", !isLaunchTrackedUrl(
+    "https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=landing&utm_campaign=other",
+    DIGITAL_ASCENT_AMAZON_URL,
+    "landing",
+));
+
+const kindnessLanding = real.landings.find((page) => page.id === "LP-P11");
+const kindnessPost = real.posts.find((post) => post.id === "BL-P11");
+check("kindness landing is LP-P11", kindnessLanding?.pageKind === "promo_derived" && kindnessLanding.route === "/thriller-picks/every-kindness/" && kindnessLanding.status === "published");
+check("kindness essay is BL-P11", kindnessPost?.slug === "every-kindness-has-a-price" && kindnessPost.status === "published");
+check("kindness pages use Dec 17 midnight", kindnessLanding?.publishDate === "2026-12-17" && kindnessLanding.publishAt === "2026-12-17T00:00:00Z" && kindnessPost?.publishDate === "2026-12-17" && kindnessPost.publishAt === "2026-12-17T00:00:00Z");
+check("kindness pages are live at midnight", !!kindnessLanding && !!kindnessPost && isLive(kindnessLanding, new Date("2026-12-17T00:00:00Z")) && isLive(kindnessPost, new Date("2026-12-17T00:00:00Z")));
+check("kindness pages stay offline a second earlier", !!kindnessLanding && !!kindnessPost && !isLive(kindnessLanding, new Date("2026-12-16T23:59:59Z")) && !isLive(kindnessPost, new Date("2026-12-16T23:59:59Z")));
+check("kindness landing intro stays short", !!kindnessLanding && wordCount(kindnessLanding.intro) >= 150 && wordCount(kindnessLanding.intro) <= 250);
+check("kindness essay stays short", !!kindnessPost && kindnessPost.wordCount >= 350 && kindnessPost.wordCount <= 500);
+check("kindness CTA is tracked Amazon", kindnessLanding?.cta.url === DIGITAL_ASCENT_SWAP_LANDING_URL && kindnessPost?.cta.url === DIGITAL_ASCENT_SWAP_BLOG_URL);
+check("kindness HUNTED card is the prequel on Amazon", !!kindnessLanding?.ownBooks.some((book) => book.title === "HUNTED" && book.cover === "/haunted-cover.jpg" && book.url.startsWith(HUNTED_AMAZON_URL) && /The Ryan Kane Series Prequel/.test(`${book.kicker} ${book.alt}`)));
+check("kindness review link is untracked", kindnessLanding?.reviewLink?.url === DIGITAL_ASCENT_REVIEW_URL);
+const dec17 = publicPaths(real, new Date("2026-12-17T00:05:00Z")).map((item) => item.path);
+check("sitemap includes the kindness landing and essay", dec17.includes("/thriller-picks/every-kindness/") && dec17.includes("/blog/every-kindness-has-a-price/"));
+check("Dec 16 sitemap omits the kindness pages", !publicPaths(real, new Date("2026-12-16T23:00:00Z")).some((item) => item.path === "/thriller-picks/every-kindness/" || item.path === "/blog/every-kindness-has-a-price/"));
+const dec17Files = [
+    path.join(repo, "content/landing/every-kindness.json"),
+    path.join(repo, "content/blog/every-kindness-has-a-price.mdx"),
+    path.join(repo, "src/app/thriller-picks/every-kindness/page.tsx"),
+].map((file) => fs.readFileSync(file, "utf8"));
+const dec17Text = dec17Files.join("\n");
+for (const needle of [
+    "bookfunnel.com",
+    "booksprout.co",
+    "B0HJS668XN",
+    "What We Give",
+    "The Empty Car Seat",
+    "The Last Blackout",
+    "Nominated",
+    "Quinn Nightingale",
+    "Diane Scotland",
+    "Christie Winter",
+    "Paige Brooks",
+    "coming soon",
+    "Coming soon",
+    "I'M IN",
+    "I'm in",
+    "FREE COPY",
+    "Dana Fischer",
+    "FBI",
+    "Afghanistan",
+    "veteran",
+    "Nazarick",
+    "Netherfiend",
+    "Swytch",
+    "MailerLite",
+    "Grok",
+    "Book Clicker",
+    "Book One",
+    "Book 1",
+    "\u2014",
+    "\u2013",
+]) {
+    check(`dec17 copy omits ${JSON.stringify(needle)}`, !dec17Text.includes(needle));
+}
+check("dec17 copy keeps the Amazon product", dec17Text.includes("B0HVLDBPVS"));
+check("dec17 copy keeps the HUNTED ASIN", dec17Text.includes("B0H9V75G1M"));
+check("dec17 copy keeps the swap campaign", dec17Text.includes("utm_campaign=dec14_18_swaps"));
 
 if (failed) {
     console.error(`\n${failed} check(s) failed.`);
