@@ -1,0 +1,103 @@
+{
+  "id": "LP-P11",
+  "type": "landing_page",
+  "slug": "every-kindness",
+  "url_path": "/thriller-picks/every-kindness/",
+  "page_kind": "promo_derived",
+  "state": null,
+  "city": null,
+  "search_intent": "Readers who want Digital Ascent on Amazon, where a kindness in the Ryan Kane books has a price",
+  "target_keyword": "Digital Ascent every kindness has a price",
+  "title": "Every Kindness Has a Price | Digital Ascent | AJ Ghost",
+  "meta_description": "Digital Ascent is out now on Amazon in ebook and paperback. A kindness in the Ryan Kane books has a price, and the logs ask who is really telling the truth.",
+  "h1": "Every kindness has a price.",
+  "intro": "A favor can look like shelter until you ask what it costs. That question runs under the Ryan Kane novels, which is why this page starts with Digital Ascent. The ebook and the paperback are both on Amazon now. Ryan Kane Book Three puts a private build, a partner who watches, and a switch in the code on the same table, then asks who is really telling the truth.\n\nSkull once handed Ryan work, a place to sleep, and a promise that first sounded like care. In Digital Ascent that kindness keeps a ledger. Ryan is making a system no one is supposed to see. Claire checks his choices in the open, and off to the side she is assembling a file against him. The logs name him as the builder of a trap inside the fund. Only Skull can throw the override. If the records are straight, the labor is his. If they were written over him, the memories are a gift with a hook. That choice stays in the novel.\n\nHUNTED is The Ryan Kane Series Prequel, on Amazon beside the new novel. A Phoenix night drops out of his account, and the person who stayed awake is not him. FRACTURED GROUND is on Amazon too, with no number on this card. The question there is whether the help was shelter or a quieter hold. Thank you for staying with these stories. An honest Amazon note helps the next reader. Writing nothing is also fair.",
+  "local_angle": {
+    "label": "Every kindness",
+    "description": "Digital Ascent on Amazon, where a kindness in the Ryan Kane books has a price and the truth is under pressure."
+  },
+  "hunted_hook": {
+    "text": "Every kindness has a price, and someone is still deciding who tells the truth.",
+    "source": "Digital Ascent note"
+  },
+  "microbook_id": "MB05",
+  "outline_h2": [
+    "Out now on Amazon",
+    "A kindness with a ledger",
+    "The Ryan Kane Series Prequel",
+    "Leave an Honest Review"
+  ],
+  "og_image": "/dec15-da-launch/da-cover-hero.jpg",
+  "header_art": "/dec15-da-launch/da-cover-hero.jpg",
+  "cta": {
+    "text": "Get Digital Ascent on Amazon",
+    "url": "https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec14_18_swaps"
+  },
+  "secondary_links": [
+    {
+      "text": "Get HUNTED on Amazon",
+      "url": "https://www.amazon.com/dp/B0H9V75G1M?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec14_18_swaps"
+    },
+    {
+      "text": "Get FRACTURED GROUND on Amazon",
+      "url": "https://www.amazon.com/dp/B0H9SXX81F?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec14_18_swaps"
+    }
+  ],
+  "review_link": {
+    "text": "Leave an Honest Review",
+    "url": "https://www.amazon.com/review/create-review?asin=B0HVLDBPVS"
+  },
+  "books": [
+    {
+      "title": "Digital Ascent",
+      "kicker": "Ryan Kane Book Three. Out now on Amazon in ebook and paperback.",
+      "hook": "Every kindness has a price.",
+      "blurb": "A private build, a watching partner, and a switch only Skull can throw. Out now on Amazon in ebook and paperback.",
+      "cta": "Get Digital Ascent on Amazon",
+      "cover": "/dec15-da-launch/cover-digital-ascent.jpg",
+      "alt": "Cover of Digital Ascent by AJ Ghost, Ryan Kane Book Three",
+      "url": "https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec14_18_swaps"
+    },
+    {
+      "title": "HUNTED",
+      "kicker": "The Ryan Kane Series Prequel. On Amazon.",
+      "hook": "A night drops out, and somebody else stayed awake.",
+      "blurb": "The Ryan Kane Series Prequel. A Phoenix night drops out, and somebody else stayed awake.",
+      "cta": "Get HUNTED on Amazon",
+      "cover": "/haunted-cover.jpg",
+      "alt": "Cover of HUNTED by AJ Ghost, The Ryan Kane Series Prequel",
+      "url": "https://www.amazon.com/dp/B0H9V75G1M?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec14_18_swaps"
+    },
+    {
+      "title": "FRACTURED GROUND",
+      "kicker": "A Ryan Kane novel. On Amazon.",
+      "hook": "Was the help shelter, or a quieter hold?",
+      "blurb": "Help and control start to share a voice.",
+      "cta": "Get FRACTURED GROUND on Amazon",
+      "cover": "/fractured-ground.jpg",
+      "alt": "Cover of FRACTURED GROUND by AJ Ghost, a Ryan Kane novel",
+      "url": "https://www.amazon.com/dp/B0H9SXX81F?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec14_18_swaps"
+    }
+  ],
+  "internal_links": [
+    {
+      "text": "Every kindness has a price",
+      "url": "/blog/every-kindness-has-a-price/",
+      "kind": "internal_blog"
+    },
+    {
+      "text": "More about Digital Ascent",
+      "url": "/digital-ascent/",
+      "kind": "internal"
+    },
+    {
+      "text": "Vacancy, a short story",
+      "url": "/free-reads/vacancy/",
+      "kind": "internal_free_read"
+    }
+  ],
+  "status": "published",
+  "example": false,
+  "publish_date": "2026-12-17",
+  "publish_at": "2026-12-17T00:00:00Z"
+}
