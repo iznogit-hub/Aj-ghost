@@ -194,7 +194,7 @@ check("Nov 21 includes San Antonio, the fellow-authors essay, Last Run, and the 
     "/free-reads/last-run/",
     "/free-thriller/texas/",
 ].every((route) => nov21.includes(route)));
-check("sitemap paths are only known routes", live.every((route) => route === "/" || route === "/digital-ascent/" || route.startsWith("/free-") || route.startsWith("/blog") || route === "/contact/"));
+check("sitemap paths are only known routes", live.every((route) => route === "/" || route === "/digital-ascent/" || route.startsWith("/free-") || route.startsWith("/blog") || route.startsWith("/investigations/") || route === "/contact/"));
 
 check("draft_planned stays offline", !isLive({ publishDate: "2020-01-01", publishAt: "2020-01-01T00:00:00Z", status: "draft_planned" }, new Date("2026-11-18T00:00:00Z")));
 check("scheduled past date is live", isLive({ publishDate: "2026-11-10", publishAt: "2026-11-10T15:00:00Z", status: "scheduled" }, new Date("2026-11-18T00:00:00Z")));
@@ -505,6 +505,53 @@ for (const needle of [
 check("dec17 copy keeps the Amazon product", dec17Text.includes("B0HVLDBPVS"));
 check("dec17 copy keeps the HUNTED ASIN", dec17Text.includes("B0H9V75G1M"));
 check("dec17 copy keeps the swap campaign", dec17Text.includes("utm_campaign=dec14_18_swaps"));
+
+const caseFiles = [
+    "src/app/investigations/case-01-seventy-two-hours/page.tsx",
+    "src/app/blog/case-01-seventy-two-hours/page.tsx",
+    "src/app/blog/page.tsx",
+    "src/components/investigations/Case01Chrome.tsx",
+    "src/components/investigations/case01-quest.ts",
+    "src/lib/investigations/case01.ts",
+    "src/styles/case01-quest.css",
+    "public/investigations/case-01/scene3d.js",
+].map((file) => fs.readFileSync(path.join(repo, file), "utf8"));
+const caseText = caseFiles.join("\n");
+const caseLower = caseText.toLowerCase();
+for (const needle of [
+    "bookfunnel",
+    "booksprout",
+    "free copy",
+    "want your free copy",
+    "dana fischer",
+    "fbi",
+    "afghanistan",
+    "veteran",
+    "chapter 25",
+    "nazarick",
+    "netherfiend",
+    "swytch",
+    "grok",
+    "coming soon",
+    "book one",
+    "book 1",
+    "local preview",
+    "not published",
+    "test set",
+    FORBIDDEN_ASIN.toLowerCase(),
+    "\u2014",
+    "\u2013",
+]) {
+    check(`case 01 copy omits ${JSON.stringify(needle)}`, !caseLower.includes(needle.toLowerCase()));
+}
+check("case 01 sitemap paths", publicPaths(real, new Date("2026-12-18T12:00:00Z")).some((item) => item.path === "/investigations/case-01-seventy-two-hours/") && publicPaths(real, new Date("2026-12-18T12:00:00Z")).some((item) => item.path === "/blog/case-01-seventy-two-hours/"));
+check("case 01 uses the three Amazon constants", ["DIGITAL_ASCENT_AMAZON_URL", "HUNTED_AMAZON_URL", "FRACTURED_GROUND_KINDLE_URL"].every((name) => caseText.includes(name)));
+check("case 01 Amazon targets", DIGITAL_ASCENT_AMAZON_URL.endsWith("B0HVLDBPVS") && HUNTED_AMAZON_URL.endsWith("B0H9V75G1M") && FRACTURED_GROUND_KINDLE_URL.endsWith("B0H9SXX81F"));
+check("case 01 drop cap is the letter I", caseText.includes('className="dropcap">I</span>') && !caseText.includes("::first-letter"));
+check("case 01 quest stays in this browser", caseText.includes("ajghost_case01_v1") && caseText.includes("localStorage") && caseLower.includes("no login"));
+check("case 01 keeps the four clues and the gate", ["knock", "notice", "car", "watcher"].every((id) => caseText.includes(id)) && caseText.includes('"72"') && caseText.includes('["knock", "notice", "car", "watcher"]'));
+check("case 01 scene falls back", caseText.includes("prefers-reduced-motion") && caseText.includes("pointer: coarse") && caseText.includes("saveData"));
+check("case 01 scene module is the light three build", fs.readFileSync(path.join(repo, "public/investigations/case-01/scene3d.js"), "utf8").includes("./vendor/three.module.js"));
 
 if (failed) {
     console.error(`\n${failed} check(s) failed.`);
