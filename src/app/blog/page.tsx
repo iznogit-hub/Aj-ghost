@@ -6,6 +6,7 @@ import { PostCard } from "@/components/pseo/PostCard";
 import { AUTHOR_NAME } from "@/lib/books";
 import { publishedPosts } from "@/lib/content/load";
 import { BLOG_PAGE_SIZE } from "@/lib/content/paths";
+import { CASE01_BLOG_PATH, CASE01_PATH, CASE01_PUBLISHED } from "@/lib/investigations/case01";
 
 const title = "Journal | AJ Ghost psychological thrillers";
 const description = "Essays and reading notes from AJ Ghost on The Ryan Kane Series, night drives, and the weekly letters behind the books.";
@@ -50,6 +51,23 @@ export default function BlogIndexPage() {
                 </ul>
             ) : null}
             <div className="mt-10 space-y-5">
+                <article className="rounded-3xl border border-gold-400/35 bg-white/[0.03] p-5 sm:p-6">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-400/80">
+                        AJ Ghost Investigations
+                        <span aria-hidden="true"> · </span>
+                        <time dateTime={CASE01_PUBLISHED}>December 18, 2026</time>
+                    </p>
+                    <h2 className="mt-3 font-serif text-2xl leading-snug text-white sm:text-3xl">
+                        <Link href={CASE01_BLOG_PATH} className="hover:text-gold-200">Case 01: Seventy-Two Hours, an AJ Ghost Investigation</Link>
+                    </h2>
+                    <p className="mt-3 text-sm leading-relaxed text-white/65 sm:text-base">
+                        Play as a guest. Collect four clues from Chapter 1 of HUNTED, The Ryan Kane Series Prequel, pass the trivia gate, and follow the trail.
+                    </p>
+                    <p className="mt-4 flex flex-wrap gap-4">
+                        <Link href={CASE01_BLOG_PATH} className="text-gold-300 underline underline-offset-4">Read the case file</Link>
+                        <Link href={CASE01_PATH} className="text-gold-300 underline underline-offset-4">Play Case 01</Link>
+                    </p>
+                </article>
                 {pagePosts.length === 0 ? <p className="text-white/60">The next letter is scheduled. Nothing is live for this date yet.</p> : null}
                 {pagePosts.map((post) => <PostCard key={post.slug} post={post} />)}
             </div>

@@ -1,4 +1,5 @@
 import { OXBLOOD_LANDING_PATH, PREVIEW_HELD_STATUS } from "@/lib/content/preview-hold";
+import { CASE01_BLOG_PATH, CASE01_PATH, CASE01_PUBLISHED } from "@/lib/investigations/case01";
 import { siteUrl } from "@/lib/site";
 import { isLive } from "@/lib/content/text";
 import { stateBySlug } from "@/lib/content/states";
@@ -27,6 +28,8 @@ export function publicPaths(index: ContentIndex, now: Date): PublicPath[] {
         { path: "/", lastModified: newest([...landings, ...posts, ...books].map((item) => item.publishDate), now), changeFrequency: "weekly", priority: 1 },
         { path: "/contact/", lastModified: utcStamp(now), changeFrequency: "yearly", priority: 0.3 },
         { path: OXBLOOD_LANDING_PATH, lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.8 },
+        { path: CASE01_PATH, lastModified: CASE01_PUBLISHED, changeFrequency: "monthly", priority: 0.8 },
+        { path: CASE01_BLOG_PATH, lastModified: CASE01_PUBLISHED, changeFrequency: "monthly", priority: 0.6 },
     ];
 
     if (landings.length) {
