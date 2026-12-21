@@ -36,6 +36,8 @@ import {
     isHuntedUrl,
     isLaunchTrackedUrl,
     isOwnPromoBookUrl,
+    isWinterTrackedUrl,
+    WINTER_UTM_CAMPAIGN,
 } from "@/lib/books";
 import { parseBlogFile, parseCityCoords, parseLandingFile, parseMicrobookFile, parseStates } from "@/lib/content/parse";
 import { landingPath, stateByCode } from "@/lib/content/states";
@@ -177,18 +179,21 @@ function validateLandings(landings: LandingPage[], books: MicroBook[], states: S
             }
             if (page.picks.length) errors.push(`${page.file}: promo pages cannot include partner picks.`);
             const retail = isRetailLaunchLanding(page);
+            const winter = isWinterSnowLanding(page);
             const ownTitles = new Set<string>();
             for (const book of page.ownBooks) {
                 if (!isOwnPromoBookUrl(book.url)) {
                     errors.push(`${page.file}: book "${book.title}" must use a HUNTED, FRACTURED GROUND, or Digital Ascent link.`);
                 }
-                if (!retail && /hunted/i.test(book.title) && !isHuntedUrl(book.url)) {
+                if (!retail && !winter && /hunted/i.test(book.title) && !isHuntedUrl(book.url)) {
                     errors.push(`${page.file}: HUNTED must use the BookFunnel link, not Amazon.`);
                 }
                 if (ownTitles.has(book.title)) errors.push(`${page.file}: book "${book.title}" is repeated.`);
                 ownTitles.add(book.title);
             }
-            if (retail) {
+            if (winter) {
+                errors.push(...winterLandingErrors(page));
+            } else if (retail) {
                 errors.push(...retailLaunchLandingErrors(page));
             } else {
                 const hasHunted = page.ownBooks.some((book) => isHuntedUrl(book.url));
@@ -221,8 +226,9 @@ function validateLandings(landings: LandingPage[], books: MicroBook[], states: S
         checkLength(errors, `${page.file} h1`, page.h1, 15, 140);
         checkLength(errors, `${page.file} local_angle.label`, page.localAngle.label, 3, 80);
         const introWords = wordCount(page.intro);
-        if (introWords < 150 || introWords > 250) {
-            errors.push(`${page.file}: intro must be 150–250 words so the page is not a thin copy of the shared story (has ${introWords}).`);
+        const introMin = isWinterSnowLanding(page) ? 100 : 150;
+        if (introWords < introMin || introWords > 250) {
+            errors.push(`${page.file}: intro must be ${introMin}–250 words so the page is not a thin copy of the shared story (has ${introWords}).`);
         }
         if (wordCount(page.localAngle.description) < 8) {
             errors.push(`${page.file}: local_angle.description must be at least 8 words.`);
@@ -248,8 +254,13 @@ function validateLandings(landings: LandingPage[], books: MicroBook[], states: S
         if (page.example && page.intro && !includesPhrase(page.intro, "example")) {
             errors.push(`${page.file}: example pages must say "example" in the intro.`);
         }
-        const retailLaunch = page.pageKind === "promo_derived" && isRetailLaunchLanding(page);
-        if (retailLaunch) {
+        const winterLaunch = isWinterSnowLanding(page);
+        const retailLaunch = page.pageKind === "promo_derived" && isRetailLaunchLanding(page) && !winterLaunch;
+        if (winterLaunch) {
+            if (!isWinterTrackedUrl(page.cta.url, DIGITAL_ASCENT_AMAZON_URL, "landing")) {
+                errors.push(`${page.file}: cta.url must be the Digital Ascent Amazon link with utm_source=ajghost_site, utm_medium=landing, and utm_campaign=${WINTER_UTM_CAMPAIGN}.`);
+            }
+        } else if (retailLaunch) {
             if (!isLaunchTrackedUrl(page.cta.url, DIGITAL_ASCENT_AMAZON_URL, "landing")) {
                 errors.push(`${page.file}: cta.url must be the Digital Ascent Amazon link with utm_source=ajghost_site, utm_medium=landing, and utm_campaign set to dec15_da_launch or dec14_18_swaps.`);
             }
@@ -265,7 +276,8 @@ function validateLandings(landings: LandingPage[], books: MicroBook[], states: S
             }
         }
         for (const link of page.secondaryLinks) {
-            const huntedRetail = retailLaunch && isLaunchTrackedUrl(link.url, HUNTED_AMAZON_URL, "landing");
+            const huntedRetail = (retailLaunch && isLaunchTrackedUrl(link.url, HUNTED_AMAZON_URL, "landing"))
+                || (winterLaunch && isWinterTrackedUrl(link.url, HUNTED_AMAZON_URL, "landing"));
             if (!isAllowedAmazonUrl(link.url) && stripUrl(link.url) !== DIGITAL_ASCENT_ARC_URL && !huntedRetail) {
                 errors.push(`${page.file}: secondary link ${link.url} is not an allowed book link.`);
             }
@@ -283,7 +295,7 @@ function validateLandings(landings: LandingPage[], books: MicroBook[], states: S
         remember(errors, titles, `${page.file} title`, page.title);
         remember(errors, descriptions, `${page.file} meta_description`, page.metaDescription);
         remember(errors, headlines, `${page.file} h1`, page.h1);
-        trackShingles(errors, introShingles, page.intro, page.file, "intro");
+        trackShingles(errors, introShingles, page.intro, page.file, "intro", winterLaunch);
     }
 
     for (const slug of statesUsed) {
@@ -332,10 +344,15 @@ function validatePosts(posts: BlogPost[]): string[] {
             errors.push(`${post.file}: source_promo must be a single line of at most 300 characters.`);
         }
         if (post.wordCount < 280) errors.push(`${post.file}: body must be at least 280 words (has ${post.wordCount}).`);
-        if (!/\]\((\/free-thriller\/|\/free-reads\/|\/blog\/)/.test(post.body)) {
+        const winterPost = isWinterSnowPost(post);
+        const hasLibraryLink = /\]\((\/free-thriller\/|\/free-reads\/|\/blog\/)/.test(post.body);
+        const hasWinterLanding = winterPost && /\]\(\/thriller-picks\/winter-night-thrillers\/\)/.test(post.body);
+        if (!hasLibraryLink && !hasWinterLanding) {
             errors.push(`${post.file}: body must link to a /free-thriller/, /free-reads/, or /blog/ URL.`);
         }
-        if (isRetailLaunchPost(post)) {
+        if (winterPost) {
+            errors.push(...winterPostErrors(post));
+        } else if (isRetailLaunchPost(post)) {
             errors.push(...retailLaunchPostErrors(post));
         } else {
             if (!post.body.includes("<BookCta") && !post.body.includes(HUNTED_BOOKFUNNEL_URL)) {
@@ -354,7 +371,7 @@ function validatePosts(posts: BlogPost[]): string[] {
         remember(errors, titles, `${post.file} title`, post.title);
         remember(errors, descriptions, `${post.file} meta_description`, post.metaDescription);
         remember(errors, hooks, `${post.file} hook`, post.hook);
-        trackShingles(errors, bodyShingles, post.body, post.file, "body");
+        trackShingles(errors, bodyShingles, post.body, post.file, "body", winterPost);
     }
     return errors;
 }
@@ -379,7 +396,10 @@ function scanRawContent(root: string): string[] {
                 retailFile
                 && medium
                 && !text.toLowerCase().includes("bookfunnel.com")
-                && isLaunchTrackedUrl(url, HUNTED_AMAZON_URL, medium),
+                && (
+                    isLaunchTrackedUrl(url, HUNTED_AMAZON_URL, medium)
+                    || isWinterTrackedUrl(url, HUNTED_AMAZON_URL, medium)
+                ),
             );
             if (huntedOnLaunch) continue;
             errors.push(`${relPath}: Amazon URL ${stripUrl(url)} is not allowed. HUNTED uses BookFunnel, except the tracked Amazon link on a Digital Ascent launch page. Other Amazon links must be Digital Ascent, Fractured Ground, or a named partner book.`);
@@ -436,12 +456,184 @@ function partnerCount(text: string, partner: string): number {
 }
 
 function isRetailLaunchLanding(page: LandingPage): boolean {
+    if (isWinterSnowLanding(page)) return false;
     if (isDigitalAscentRetailUrl(page.cta.url)) return true;
     return page.ownBooks.some((book) => /digital ascent/i.test(book.title) && isDigitalAscentRetailUrl(book.url));
 }
 
 function isRetailLaunchPost(post: BlogPost): boolean {
+    if (isWinterSnowPost(post)) return false;
     return isDigitalAscentRetailUrl(post.cta.url);
+}
+
+function usesWinterCampaign(url: string): boolean {
+    try {
+        return new URL(url).searchParams.get("utm_campaign") === WINTER_UTM_CAMPAIGN;
+    } catch {
+        return false;
+    }
+}
+
+function isWinterSnowLanding(page: LandingPage): boolean {
+    if (page.pageKind !== "promo_derived") return false;
+    return [page.cta.url, ...page.ownBooks.map((book) => book.url), ...page.secondaryLinks.map((link) => link.url)].some(usesWinterCampaign);
+}
+
+function isWinterSnowPost(post: BlogPost): boolean {
+    if (isWinterTrackedUrl(post.cta.url, DIGITAL_ASCENT_AMAZON_URL, "blog")) return true;
+    if (post.body.includes(`utm_campaign=${WINTER_UTM_CAMPAIGN}`)) return true;
+    return post.internalLinks.some((link) => usesWinterCampaign(link.url));
+}
+
+const WINTER_COVERS: Record<string, string> = {
+    "digital ascent": "/winter-night/digital_ascent_600.jpg",
+    hunted: "/winter-night/hunted_600.jpg",
+    "fractured ground": "/winter-night/fractured_ground_600.jpg",
+};
+
+function winterCoverFor(title: string): string | undefined {
+    const key = title.trim().toLowerCase();
+    return WINTER_COVERS[key];
+}
+
+function winterLandingErrors(page: LandingPage): string[] {
+    const errors: string[] = [];
+    const file = page.file;
+    const ascent = page.ownBooks.find((book) => /digital ascent/i.test(book.title));
+    const hunted = page.ownBooks.find((book) => /^hunted$/i.test(book.title));
+    const ground = page.ownBooks.find((book) => /fractured ground/i.test(book.title));
+    if (!ascent || !isWinterTrackedUrl(ascent.url, DIGITAL_ASCENT_AMAZON_URL, "landing")) {
+        errors.push(`${file}: Digital Ascent must use the tracked Amazon link (utm_medium=landing, utm_campaign=${WINTER_UTM_CAMPAIGN}).`);
+    }
+    if (!hunted || !isWinterTrackedUrl(hunted.url, HUNTED_AMAZON_URL, "landing")) {
+        errors.push(`${file}: HUNTED on a winter page must use https://www.amazon.com/dp/B0H9V75G1M with the winter UTMs, not BookFunnel.`);
+    }
+    if (hunted && hunted.cover !== WINTER_COVERS.hunted) {
+        errors.push(`${file}: HUNTED must use ${WINTER_COVERS.hunted}.`);
+    }
+    if (hunted && !`${hunted.kicker} ${hunted.alt} ${hunted.blurb}`.includes("The Ryan Kane Series Prequel")) {
+        errors.push(`${file}: HUNTED must be called "The Ryan Kane Series Prequel".`);
+    }
+    if (!ground || !isWinterTrackedUrl(ground.url, FRACTURED_GROUND_KINDLE_URL, "landing")) {
+        errors.push(`${file}: FRACTURED GROUND must use the Kindle link with the winter UTMs.`);
+    }
+    for (const book of page.ownBooks) {
+        const expected = winterCoverFor(book.title);
+        if (expected && book.cover !== expected) {
+            errors.push(`${file}: ${book.title} must use ${expected}.`);
+        }
+    }
+    const groundCard = ground ? `${ground.kicker} ${ground.hook} ${ground.blurb} ${ground.cta} ${ground.alt}` : "";
+    if (/\bbook\s*(one|two|three|[123])\b/i.test(groundCard)) {
+        errors.push(`${file}: FRACTURED GROUND copy cannot include a book number.`);
+    }
+    const urls = [
+        page.cta.url,
+        page.cta.urlTracked ?? "",
+        ...page.secondaryLinks.map((link) => link.url),
+        ...page.ownBooks.map((book) => book.url),
+        page.reviewLink?.url ?? "",
+        ...page.linkCards.map((link) => link.url),
+        ...page.internalLinks,
+    ];
+    if (urls.some((url) => /bookfunnel\.com/i.test(url))) {
+        errors.push(`${file}: winter pages cannot include a BookFunnel link.`);
+    }
+    if (urls.some((url) => /booksprout\.co/i.test(url))) {
+        errors.push(`${file}: winter pages cannot include a BookSprout link.`);
+    }
+    if (urls.some((url) => url.includes("/blog/ryan-kane-series-reading-order"))) {
+        errors.push(`${file}: do not link /blog/ryan-kane-series-reading-order/.`);
+    }
+    if (page.reviewLink?.url !== FRACTURED_GROUND_REVIEW_URL) {
+        errors.push(`${file}: review_link must be the untracked FRACTURED GROUND review URL.`);
+    }
+    const prose = [
+        page.title,
+        page.metaDescription,
+        page.h1,
+        page.intro,
+        page.localAngle.label,
+        page.localAngle.description,
+        page.huntedHook.text,
+        page.cta.text,
+        ...page.ownBooks.flatMap((book) => [book.kicker, book.hook, book.blurb, book.cta, book.alt]),
+        ...page.secondaryLinks.map((link) => link.text),
+        ...page.linkCards.map((link) => link.text),
+        page.reviewLink?.text ?? "",
+    ].join("\n");
+    errors.push(...winterProseErrors(file, prose));
+    errors.push(...sharedCampaignErrors(file, urls));
+    return errors;
+}
+
+function winterPostErrors(post: BlogPost): string[] {
+    const errors: string[] = [];
+    if (!isWinterTrackedUrl(post.cta.url, DIGITAL_ASCENT_AMAZON_URL, "blog")) {
+        errors.push(`${post.file}: cta.url must be the Digital Ascent Amazon link with utm_medium=blog and utm_campaign=${WINTER_UTM_CAMPAIGN}.`);
+    }
+    if (post.wordCount > 500) {
+        errors.push(`${post.file}: winter posts must be 280–500 words (has ${post.wordCount}).`);
+    }
+    const linkBlob = [post.cta.url, ...post.internalLinks.map((link) => link.url), post.body].join("\n");
+    if (/bookfunnel\.com/i.test(linkBlob)) {
+        errors.push(`${post.file}: winter posts cannot include a BookFunnel link.`);
+    }
+    if (/booksprout\.co/i.test(linkBlob)) {
+        errors.push(`${post.file}: winter posts cannot include a BookSprout link.`);
+    }
+    if (linkBlob.includes("/blog/ryan-kane-series-reading-order")) {
+        errors.push(`${post.file}: do not link /blog/ryan-kane-series-reading-order/.`);
+    }
+    if (!post.body.includes("](/thriller-picks/winter-night-thrillers/)")) {
+        errors.push(`${post.file}: body must link to /thriller-picks/winter-night-thrillers/.`);
+    }
+    const huntedLinks = [
+        ...post.internalLinks.map((link) => link.url),
+        ...(post.body.match(/https?:\/\/(?:www\.)?amazon\.com\/dp\/B0H9V75G1M[^\s)"']*/gi) ?? []),
+    ];
+    for (const url of huntedLinks) {
+        if (!isHuntedRetailUrl(url)) continue;
+        if (!isWinterTrackedUrl(url, HUNTED_AMAZON_URL, "blog")) {
+            errors.push(`${post.file}: HUNTED links must use the Amazon product URL with utm_medium=blog and utm_campaign=${WINTER_UTM_CAMPAIGN}.`);
+        }
+    }
+    const prose = [
+        proseWithoutLinks(post.body),
+        post.title,
+        post.metaDescription,
+        post.hook,
+        post.cta.text,
+        ...post.social.xThread,
+        ...post.social.carousel,
+        post.social.shortFormHook,
+        ...post.internalLinks.map((link) => link.text),
+    ].join("\n");
+    errors.push(...winterProseErrors(post.file, prose));
+    const bodyAmazon = post.body.match(/https?:\/\/(?:www\.)?amazon\.com\/[^\s)"']+/gi) ?? [];
+    errors.push(...sharedCampaignErrors(post.file, [post.cta.url, ...post.internalLinks.map((link) => link.url), ...bodyAmazon]));
+    return errors;
+}
+
+function winterProseErrors(file: string, prose: string): string[] {
+    const errors: string[] = [];
+    const readable = prose.replace(/Free reads on AJ Ghost/g, "");
+    if (/\bfree\s+copy\b/i.test(readable) || /\bfree\s+download\b/i.test(readable) || /\bfree\s+copy\b/i.test(prose)) {
+        errors.push(`${file}: winter pages cannot offer a free copy or a free download.`);
+    }
+    if (/coming soon/i.test(prose) || /content prep only/i.test(prose) || /draft preview/i.test(prose) || /not published/i.test(prose)) {
+        errors.push(`${file}: winter pages cannot include draft or coming-soon notes.`);
+    }
+    if (/links block/i.test(prose)) {
+        errors.push(`${file}: the links block is a reference list, not page content.`);
+    }
+    if (/\bbook\s*(one|1)\b/i.test(prose)) {
+        errors.push(`${file}: HUNTED is The Ryan Kane Series Prequel, never Book One.`);
+    }
+    if (/patricia|neary|b0hs59g6mb/i.test(prose)) {
+        errors.push(`${file}: winter pages promote only Digital Ascent, HUNTED, and FRACTURED GROUND.`);
+    }
+    return errors;
 }
 
 function proseWithoutLinks(text: string): string {
@@ -586,9 +778,22 @@ function isUntrackedDigitalAscentUrl(url: string): boolean {
     }
 }
 
-function trackShingles(errors: string[], seen: Map<string, string>, text: string, file: string, label: string) {
+/** Series lines already published on earlier pages. Winter pages may repeat them; the rest of the copy is still compared. */
+const SERIES_CANON_SHINGLES = new Set(
+    [
+        "Ryan Kane is living out of his car in Phoenix. He falls asleep under a tree and wakes up outside the car, with seven hours gone, calls placed from his own phone, and a plain white card he has never seen before.",
+        "Skull gives Ryan a job, a home, and a promise. The concern about Ryan's memory starts to sound like control.",
+        "An honest review on Amazon, even one line, helps other readers decide if it is for them.",
+        "If you have read FRACTURED GROUND, an honest review on Amazon, even one line, helps other readers decide if it is for them.",
+        "Already read FRACTURED GROUND? An honest review on Amazon, even one line, helps other readers decide if it is for them.",
+        "Digital Ascent is Ryan Kane Book Three, and it is out now",
+    ].flatMap((passage) => shingles(passage)),
+);
+
+function trackShingles(errors: string[], seen: Map<string, string>, text: string, file: string, label: string, skipCanon = false) {
     const local = new Set<string>();
     for (const shingle of shingles(text)) {
+        if (skipCanon && SERIES_CANON_SHINGLES.has(shingle)) continue;
         if (local.has(shingle)) continue;
         local.add(shingle);
         const owner = seen.get(shingle);

@@ -43,6 +43,8 @@ export const LAUNCH_UTM_CAMPAIGN = "dec15_da_launch";
 /** Dec 14–18 Ryan Kane pages. Same UTM shape as the Dec 15 launch, different campaign. */
 export const SWAP_UTM_CAMPAIGN = "dec14_18_swaps";
 export const LAUNCH_UTM_CAMPAIGNS = [LAUNCH_UTM_CAMPAIGN, SWAP_UTM_CAMPAIGN] as const;
+/** Winter Night Thrillers pages. Same UTM shape, own campaign, own-book Amazon links only. */
+export const WINTER_UTM_CAMPAIGN = "winter_snow_own_books";
 export const DIGITAL_ASCENT_LAUNCH_LANDING_URL =
     "https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec15_da_launch";
 export const DIGITAL_ASCENT_LAUNCH_BLOG_URL =
@@ -153,6 +155,32 @@ export function isLaunchTrackedUrl(url: string, productUrl: string, medium: "lan
             parsed.searchParams.get("utm_medium") === medium &&
             !!campaign &&
             (LAUNCH_UTM_CAMPAIGNS as readonly string[]).includes(campaign)
+        );
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * Amazon product link for the Winter Night Thrillers pages.
+ * Campaign is winter_snow_own_books. Medium is landing or blog.
+ * Any other query parameter fails. This is not a Dec 15 or Dec 14 launch URL.
+ */
+export function isWinterTrackedUrl(url: string, productUrl: string, medium: "landing" | "blog"): boolean {
+    if (url.toUpperCase().includes(FORBIDDEN_ASIN)) return false;
+    if (bareUrl(url) !== bareUrl(productUrl)) return false;
+    try {
+        const parsed = new URL(url);
+        if (parsed.protocol !== "https:") return false;
+        const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+        if (host !== "amazon.com") return false;
+        const keys = [...parsed.searchParams.keys()];
+        const expected = ["utm_source", "utm_medium", "utm_campaign"];
+        if (keys.length !== expected.length || expected.some((key) => !keys.includes(key))) return false;
+        return (
+            parsed.searchParams.get("utm_source") === LAUNCH_UTM_SOURCE &&
+            parsed.searchParams.get("utm_medium") === medium &&
+            parsed.searchParams.get("utm_campaign") === WINTER_UTM_CAMPAIGN
         );
     } catch {
         return false;

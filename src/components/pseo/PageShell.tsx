@@ -9,19 +9,34 @@ const AMAZON_LAUNCH_PATHS = new Set([
     "/blog/ryan-becomes-the-hunter/",
     "/thriller-picks/every-kindness/",
     "/blog/every-kindness-has-a-price/",
+    "/thriller-picks/winter-night-thrillers/",
+    "/blog/winter-night-reading-ryan-kane/",
 ]);
 
 export function PageShell({
     children,
     currentPath,
     width = "wide",
+    tone = "site",
 }: {
     children: ReactNode;
     currentPath: string;
     width?: "wide" | "narrow";
+    tone?: "site" | "winter";
 }) {
     const measure = width === "narrow" ? "max-w-3xl" : "max-w-5xl";
-    const showBookfunnelGiveaway = !AMAZON_LAUNCH_PATHS.has(currentPath);
+    const showBookfunnelGiveaway = tone === "winter" ? false : !AMAZON_LAUNCH_PATHS.has(currentPath);
+    if (tone === "winter") {
+        return (
+            <div className="min-h-screen bg-[#07090f] text-[#ddd6c8] selection:bg-[#e3c48a] selection:text-[#14110a]">
+                <Navbar />
+                <main className="pb-16 pt-28 md:pt-32">
+                    {children}
+                </main>
+                <Footer showBookfunnelGiveaway={false} />
+            </div>
+        );
+    }
     return (
         <div className="min-h-screen bg-navy-950 text-white selection:bg-gold-400 selection:text-navy-950">
             <Navbar />

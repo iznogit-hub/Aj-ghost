@@ -17,6 +17,8 @@ import {
     HUNTED_REVIEW_URL,
     isAllowedAmazonUrl,
     isLaunchTrackedUrl,
+    isWinterTrackedUrl,
+    WINTER_UTM_CAMPAIGN,
 } from "@/lib/books";
 import { PREVIEW_HELD_STATUS } from "@/lib/content/preview-hold";
 import { geoCatalog, pickGeoHint } from "@/lib/content/geo";
@@ -505,6 +507,64 @@ for (const needle of [
 check("dec17 copy keeps the Amazon product", dec17Text.includes("B0HVLDBPVS"));
 check("dec17 copy keeps the HUNTED ASIN", dec17Text.includes("B0H9V75G1M"));
 check("dec17 copy keeps the swap campaign", dec17Text.includes("utm_campaign=dec14_18_swaps"));
+
+const WINTER_DA_LANDING = `https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=landing&utm_campaign=${WINTER_UTM_CAMPAIGN}`;
+const WINTER_DA_BLOG = `https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=blog&utm_campaign=${WINTER_UTM_CAMPAIGN}`;
+check("winter campaign is not a dec launch url", !isLaunchTrackedUrl(WINTER_DA_LANDING, DIGITAL_ASCENT_AMAZON_URL, "landing"));
+check("winter landing url is tracked for its own pages", isWinterTrackedUrl(WINTER_DA_LANDING, DIGITAL_ASCENT_AMAZON_URL, "landing"));
+check("winter blog url is tracked for its own pages", isWinterTrackedUrl(WINTER_DA_BLOG, DIGITAL_ASCENT_AMAZON_URL, "blog"));
+check("winter blog medium is not a landing url", !isWinterTrackedUrl(WINTER_DA_BLOG, DIGITAL_ASCENT_AMAZON_URL, "landing"));
+
+const winterLanding = real.landings.find((page) => page.id === "LP-P12");
+const winterPost = real.posts.find((post) => post.id === "BL-P12");
+check("winter landing is LP-P12", winterLanding?.pageKind === "promo_derived" && winterLanding.route === "/thriller-picks/winter-night-thrillers/" && winterLanding.status === "published");
+check("winter essay is BL-P12", winterPost?.slug === "winter-night-reading-ryan-kane" && winterPost.status === "published");
+check("winter pages use Dec 21 midnight", winterLanding?.publishDate === "2026-12-21" && winterLanding.publishAt === "2026-12-21T00:00:00Z" && winterPost?.publishDate === "2026-12-21" && winterPost.publishAt === "2026-12-21T00:00:00Z");
+check("winter pages are live at midnight", !!winterLanding && !!winterPost && isLive(winterLanding, new Date("2026-12-21T00:00:00Z")) && isLive(winterPost, new Date("2026-12-21T00:00:00Z")));
+check("winter pages stay offline a second earlier", !!winterLanding && !!winterPost && !isLive(winterLanding, new Date("2026-12-20T23:59:59Z")) && !isLive(winterPost, new Date("2026-12-20T23:59:59Z")));
+check("winter landing intro stays in range", !!winterLanding && wordCount(winterLanding.intro) >= 100 && wordCount(winterLanding.intro) <= 250);
+check("winter essay stays in range", !!winterPost && winterPost.wordCount >= 280 && winterPost.wordCount <= 500);
+check("winter CTA is the winter campaign", winterLanding?.cta.url === WINTER_DA_LANDING && winterPost?.cta.url === WINTER_DA_BLOG);
+check("winter HUNTED card is the prequel on Amazon", !!winterLanding?.ownBooks.some((book) => book.title === "HUNTED" && book.cover === "/winter-night/hunted_600.jpg" && book.url.includes("B0H9V75G1M") && /The Ryan Kane Series Prequel/.test(`${book.kicker} ${book.alt}`)));
+check("winter review link is the untracked FRACTURED GROUND review", winterLanding?.reviewLink?.url === FRACTURED_GROUND_REVIEW_URL && winterLanding?.reviewLink?.text.includes("Leave an Honest Review"));
+const dec21 = publicPaths(real, new Date("2026-12-21T00:05:00Z")).map((item) => item.path);
+check("sitemap includes the winter landing and essay", dec21.includes("/thriller-picks/winter-night-thrillers/") && dec21.includes("/blog/winter-night-reading-ryan-kane/"));
+check("Dec 20 sitemap omits the winter pages", !publicPaths(real, new Date("2026-12-20T23:00:00Z")).some((item) => item.path === "/thriller-picks/winter-night-thrillers/" || item.path === "/blog/winter-night-reading-ryan-kane/"));
+const winterFiles = [
+    path.join(repo, "content/landing/winter-night-thrillers.json"),
+    path.join(repo, "content/blog/winter-night-reading-ryan-kane.mdx"),
+    path.join(repo, "src/app/thriller-picks/winter-night-thrillers/page.tsx"),
+    path.join(repo, "src/components/pseo/WinterPost.tsx"),
+].map((file) => fs.readFileSync(file, "utf8"));
+const winterText = winterFiles.join("\n");
+for (const needle of [
+    "bookfunnel.com",
+    "booksprout.co",
+    "ryan-kane-series-reading-order",
+    "Links block",
+    "CONTENT PREP ONLY",
+    "Draft preview",
+    "Not published",
+    "FREE COPY",
+    "free download",
+    "coming soon",
+    "Coming soon",
+    "Patricia",
+    "Neary",
+    "B0HS59G6MB",
+    "B0HJS668XN",
+    "Book One",
+    "Book 1",
+    "\u2014",
+    "\u2013",
+]) {
+    check(`winter copy omits ${JSON.stringify(needle)}`, !winterText.includes(needle));
+}
+check("winter copy keeps Digital Ascent out now", winterText.includes("out now"));
+check("winter copy keeps the three Amazon ASINs", ["B0HVLDBPVS", "B0H9V75G1M", "B0H9SXX81F"].every((asin) => winterText.includes(asin)));
+check("winter copy keeps the other internal links", ["/blog/seven-hours-and-the-override/", "/blog/ryan-becomes-the-hunter/", "/free-reads/"].every((href) => winterText.includes(href)));
+check("winter blog keeps the landing link", winterText.includes("/thriller-picks/winter-night-thrillers/"));
+check("winter art is the supplied files", ["hero_winter_1200x500.jpg", "og_1200x630.jpg", "digital_ascent_600.jpg", "hunted_600.jpg", "fractured_ground_600.jpg"].every((name) => winterText.includes(name) && fs.existsSync(path.join(repo, "public/winter-night", name))));
 
 const caseFiles = [
     "src/app/investigations/case-01-seventy-two-hours/page.tsx",
