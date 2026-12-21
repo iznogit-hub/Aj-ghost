@@ -1,4 +1,5 @@
-import { Andada_Pro, Bodoni_Moda, Inconsolata } from "next/font/google";
+import localFont from "next/font/local";
+import { Andada_Pro, Bodoni_Moda } from "next/font/google";
 
 export const winterDisplay = Bodoni_Moda({
     subsets: ["latin"],
@@ -12,10 +13,13 @@ export const winterReading = Andada_Pro({
     display: "swap",
 });
 
-export const winterLabel = Inconsolata({
-    subsets: ["latin"],
-    weight: ["500", "700"],
+// Google's Inconsolata CSS can omit a font-file suffix, which crashes next/font/google.
+export const winterLabel = localFont({
+    src: "./fonts/inconsolata-latin.woff2",
+    weight: "500 700",
     display: "swap",
+    adjustFontFallback: false,
+    fallback: ["ui-monospace", "monospace"],
 });
 
 export const WINTER_HERO_ALT =
