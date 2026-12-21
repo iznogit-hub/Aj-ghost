@@ -8,7 +8,9 @@ export const contentType = "image/png";
 export const alt = "AJ Ghost journal";
 
 export function generateStaticParams() {
-    return publishedPosts().map((post) => ({ slug: post.slug }));
+    return publishedPosts()
+        .filter((post) => post.ogImage !== "/winter-night/og_1200x630.jpg")
+        .map((post) => ({ slug: post.slug }));
 }
 
 export default function Image({ params }: { params: { slug: string } }) {

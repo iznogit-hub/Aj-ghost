@@ -10,6 +10,8 @@ import { PageShell } from "@/components/pseo/PageShell";
 import { PostCard, formatDate } from "@/components/pseo/PostCard";
 import { PreviewHeldBanner } from "@/components/pseo/PreviewHeldBanner";
 import { ShareBar } from "@/components/pseo/ShareBar";
+import { WinterPost, WINTER_POST_SLUG } from "@/components/pseo/WinterPost";
+import { WINTER_OG_ALT } from "@/components/pseo/winter-snow";
 import { AUTHOR_NAME } from "@/lib/books";
 import { getPost, publishedPosts, relatedPosts } from "@/lib/content/load";
 import { PREVIEW_HELD_STATUS } from "@/lib/content/preview-hold";
@@ -26,6 +28,10 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     const post = getPost(params.slug);
     if (!post) return { title: "Not found", robots: { index: false, follow: false } };
     const held = post.status === PREVIEW_HELD_STATUS;
+    const winter = post.slug === WINTER_POST_SLUG;
+    const image = post.ogImage
+        ? [winter ? { url: post.ogImage, width: 1200, height: 675, alt: WINTER_OG_ALT } : { url: post.ogImage }]
+        : undefined;
     return {
         title: post.title,
         description: post.metaDescription,
@@ -44,13 +50,13 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
             authors: [post.author],
             tags: post.tags,
             section: post.category,
-            images: post.ogImage ? [{ url: post.ogImage }] : undefined,
+            images: image,
         },
         twitter: {
             card: "summary_large_image",
             title: post.title,
             description: post.social.shortFormHook || post.metaDescription,
-            images: post.ogImage ? [post.ogImage] : undefined,
+            images: image,
         },
         robots: held ? { index: false, follow: false } : { index: true, follow: true },
     };
@@ -59,6 +65,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 export default async function BlogPostPage({ params }: { params: { slug: string } }) {
     const post = getPost(params.slug);
     if (!post) notFound();
+    if (post.slug === WINTER_POST_SLUG) return <WinterPost post={post} />;
     const held = post.status === PREVIEW_HELD_STATUS;
     const related = relatedPosts(post);
 
