@@ -45,6 +45,8 @@ export const SWAP_UTM_CAMPAIGN = "dec14_18_swaps";
 export const LAUNCH_UTM_CAMPAIGNS = [LAUNCH_UTM_CAMPAIGN, SWAP_UTM_CAMPAIGN] as const;
 /** Winter Night Thrillers pages. Same UTM shape, own campaign, own-book Amazon links only. */
 export const WINTER_UTM_CAMPAIGN = "winter_snow_own_books";
+/** Silent Nights, Darker Secrets pages. Same UTM shape, own campaign, own-book Amazon links only. */
+export const SILENT_NIGHTS_UTM_CAMPAIGN = "silent_nights_own_books";
 export const DIGITAL_ASCENT_LAUNCH_LANDING_URL =
     "https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec15_da_launch";
 export const DIGITAL_ASCENT_LAUNCH_BLOG_URL =
@@ -167,6 +169,19 @@ export function isLaunchTrackedUrl(url: string, productUrl: string, medium: "lan
  * Any other query parameter fails. This is not a Dec 15 or Dec 14 launch URL.
  */
 export function isWinterTrackedUrl(url: string, productUrl: string, medium: "landing" | "blog"): boolean {
+    return isCampaignTrackedUrl(url, productUrl, medium, WINTER_UTM_CAMPAIGN);
+}
+
+/**
+ * Amazon product link for the Silent Nights, Darker Secrets pages.
+ * Campaign is silent_nights_own_books. Medium is landing or blog.
+ * Any other query parameter fails.
+ */
+export function isSilentNightsTrackedUrl(url: string, productUrl: string, medium: "landing" | "blog"): boolean {
+    return isCampaignTrackedUrl(url, productUrl, medium, SILENT_NIGHTS_UTM_CAMPAIGN);
+}
+
+function isCampaignTrackedUrl(url: string, productUrl: string, medium: "landing" | "blog", campaign: string): boolean {
     if (url.toUpperCase().includes(FORBIDDEN_ASIN)) return false;
     if (bareUrl(url) !== bareUrl(productUrl)) return false;
     try {
@@ -180,7 +195,7 @@ export function isWinterTrackedUrl(url: string, productUrl: string, medium: "lan
         return (
             parsed.searchParams.get("utm_source") === LAUNCH_UTM_SOURCE &&
             parsed.searchParams.get("utm_medium") === medium &&
-            parsed.searchParams.get("utm_campaign") === WINTER_UTM_CAMPAIGN
+            parsed.searchParams.get("utm_campaign") === campaign
         );
     } catch {
         return false;

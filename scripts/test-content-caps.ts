@@ -17,7 +17,9 @@ import {
     HUNTED_REVIEW_URL,
     isAllowedAmazonUrl,
     isLaunchTrackedUrl,
+    isSilentNightsTrackedUrl,
     isWinterTrackedUrl,
+    SILENT_NIGHTS_UTM_CAMPAIGN,
     WINTER_UTM_CAMPAIGN,
 } from "@/lib/books";
 import { PREVIEW_HELD_STATUS } from "@/lib/content/preview-hold";
@@ -565,6 +567,59 @@ check("winter copy keeps the three Amazon ASINs", ["B0HVLDBPVS", "B0H9V75G1M", "
 check("winter copy keeps the other internal links", ["/blog/seven-hours-and-the-override/", "/blog/ryan-becomes-the-hunter/", "/free-reads/"].every((href) => winterText.includes(href)));
 check("winter blog keeps the landing link", winterText.includes("/thriller-picks/winter-night-thrillers/"));
 check("winter art is the supplied files", ["hero_winter_1200x500.jpg", "og_1200x630.jpg", "digital_ascent_600.jpg", "hunted_600.jpg", "fractured_ground_600.jpg"].every((name) => winterText.includes(name) && fs.existsSync(path.join(repo, "public/winter-night", name))));
+
+const SILENT_DA_LANDING = `https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=landing&utm_campaign=${SILENT_NIGHTS_UTM_CAMPAIGN}`;
+const SILENT_DA_BLOG = `https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=blog&utm_campaign=${SILENT_NIGHTS_UTM_CAMPAIGN}`;
+check("silent nights campaign is not a winter url", !isWinterTrackedUrl(SILENT_DA_LANDING, DIGITAL_ASCENT_AMAZON_URL, "landing"));
+check("silent nights landing url is tracked for its own pages", isSilentNightsTrackedUrl(SILENT_DA_LANDING, DIGITAL_ASCENT_AMAZON_URL, "landing"));
+check("silent nights blog url is tracked for its own pages", isSilentNightsTrackedUrl(SILENT_DA_BLOG, DIGITAL_ASCENT_AMAZON_URL, "blog"));
+check("silent nights blog medium is not a landing url", !isSilentNightsTrackedUrl(SILENT_DA_BLOG, DIGITAL_ASCENT_AMAZON_URL, "landing"));
+
+const silentLanding = real.landings.find((page) => page.id === "LP-P13");
+const silentPost = real.posts.find((post) => post.id === "BL-P13");
+check("silent nights landing is LP-P13", silentLanding?.pageKind === "promo_derived" && silentLanding.route === "/thriller-picks/silent-nights-darker-secrets/" && silentLanding.status === "published");
+check("silent nights essay is BL-P13", silentPost?.slug === "silent-nights-darker-secrets-ryan-kane" && silentPost.status === "published");
+check("silent nights pages use Dec 23 midnight", silentLanding?.publishDate === "2026-12-23" && silentLanding.publishAt === "2026-12-23T00:00:00Z" && silentPost?.publishDate === "2026-12-23" && silentPost.publishAt === "2026-12-23T00:00:00Z");
+check("silent nights pages are live at midnight", !!silentLanding && !!silentPost && isLive(silentLanding, new Date("2026-12-23T00:00:00Z")) && isLive(silentPost, new Date("2026-12-23T00:00:00Z")));
+check("silent nights landing intro stays in range", !!silentLanding && wordCount(silentLanding.intro) >= 100 && wordCount(silentLanding.intro) <= 250);
+check("silent nights essay stays in range", !!silentPost && silentPost.wordCount >= 280 && silentPost.wordCount <= 500);
+check("silent nights CTA is the silent nights campaign", silentLanding?.cta.url === SILENT_DA_LANDING && silentPost?.cta.url === SILENT_DA_BLOG);
+check("silent nights HUNTED card is the prequel on Amazon", !!silentLanding?.ownBooks.some((book) => book.title === "HUNTED" && book.cover === "/silent-nights/hunted_600.jpg" && book.url.includes("B0H9V75G1M") && /The Ryan Kane Series Prequel/.test(`${book.kicker} ${book.alt}`)));
+check("silent nights review link is the untracked FRACTURED GROUND review", silentLanding?.reviewLink?.url === FRACTURED_GROUND_REVIEW_URL && silentLanding?.reviewLink?.text === "Leave an Honest Review of FRACTURED GROUND");
+const dec23 = publicPaths(real, new Date("2026-12-23T00:05:00Z")).map((item) => item.path);
+check("sitemap includes the silent nights landing and essay", dec23.includes("/thriller-picks/silent-nights-darker-secrets/") && dec23.includes("/blog/silent-nights-darker-secrets-ryan-kane/"));
+check("sitemap still includes the winter pages", dec23.includes("/thriller-picks/winter-night-thrillers/") && dec23.includes("/blog/winter-night-reading-ryan-kane/"));
+const silentFiles = [
+    path.join(repo, "content/landing/silent-nights-darker-secrets.json"),
+    path.join(repo, "content/blog/silent-nights-darker-secrets-ryan-kane.mdx"),
+    path.join(repo, "src/app/thriller-picks/silent-nights-darker-secrets/page.tsx"),
+    path.join(repo, "src/components/pseo/SilentNightsPost.tsx"),
+].map((file) => fs.readFileSync(file, "utf8"));
+const silentText = silentFiles.join("\n");
+for (const needle of [
+    "bookfunnel.com",
+    "booksprout.co",
+    "ryan-kane-series-reading-order",
+    "Links block",
+    "CONTENT PREP ONLY",
+    "Draft preview",
+    "Not published",
+    "coming soon",
+    "Coming soon",
+    "Patricia",
+    "Neary",
+    "B0HS59G6MB",
+    "B0HJS668XN",
+    "Book One",
+    "Book 1",
+]) {
+    check(`silent nights copy omits ${JSON.stringify(needle)}`, !silentText.includes(needle));
+}
+check("silent nights copy keeps the HUNTED free copy line", silentText.includes("Want your free copy? Like, subscribe, share, and message us FREE COPY."));
+check("silent nights copy keeps Digital Ascent out now", silentText.includes("out now"));
+check("silent nights copy keeps the three Amazon ASINs", ["B0HVLDBPVS", "B0H9V75G1M", "B0H9SXX81F"].every((asin) => silentText.includes(asin)));
+check("silent nights copy keeps the internal links", ["/digital-ascent/", "/blog/digital-ascent-oxblood-signal/", "/blog/seven-hours-and-the-override/", "/blog/ryan-becomes-the-hunter/", "/thriller-picks/winter-night-thrillers/", "/blog/winter-night-reading-ryan-kane/", "/thriller-picks/silent-nights-darker-secrets/"].every((href) => silentText.includes(href)));
+check("silent nights art is the supplied files", ["hero_silent_nights_1200x500.jpg", "og_1200x630.jpg", "digital_ascent_600.jpg", "hunted_600.jpg", "fractured_ground_600.jpg"].every((name) => silentText.includes(name) && fs.existsSync(path.join(repo, "public/silent-nights", name))));
 
 const caseFiles = [
     "src/app/investigations/case-01-seventy-two-hours/page.tsx",
