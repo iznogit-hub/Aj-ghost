@@ -9,7 +9,7 @@ export const alt = "AJ Ghost journal";
 
 export function generateStaticParams() {
     return publishedPosts()
-        .filter((post) => post.ogImage !== "/winter-night/og_1200x630.jpg")
+        .filter((post) => post.ogImage !== "/winter-night/og_1200x630.jpg" && post.ogImage !== "/silent-nights/og_1200x630.jpg")
         .map((post) => ({ slug: post.slug }));
 }
 

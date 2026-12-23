@@ -10,6 +10,8 @@ import { PageShell } from "@/components/pseo/PageShell";
 import { PostCard, formatDate } from "@/components/pseo/PostCard";
 import { PreviewHeldBanner } from "@/components/pseo/PreviewHeldBanner";
 import { ShareBar } from "@/components/pseo/ShareBar";
+import { SilentNightsPost, SILENT_NIGHTS_POST_SLUG } from "@/components/pseo/SilentNightsPost";
+import { SOLSTICE_OG_ALT, SOLSTICE_OG_IMAGE } from "@/components/pseo/midnight-solstice";
 import { WinterPost, WINTER_POST_SLUG } from "@/components/pseo/WinterPost";
 import { WINTER_OG_ALT } from "@/components/pseo/winter-snow";
 import { AUTHOR_NAME } from "@/lib/books";
@@ -29,8 +31,13 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     if (!post) return { title: "Not found", robots: { index: false, follow: false } };
     const held = post.status === PREVIEW_HELD_STATUS;
     const winter = post.slug === WINTER_POST_SLUG;
+    const silentNights = post.slug === SILENT_NIGHTS_POST_SLUG;
     const image = post.ogImage
-        ? [winter ? { url: post.ogImage, width: 1200, height: 675, alt: WINTER_OG_ALT } : { url: post.ogImage }]
+        ? [winter
+            ? { url: post.ogImage, width: 1200, height: 675, alt: WINTER_OG_ALT }
+            : silentNights
+                ? { url: SOLSTICE_OG_IMAGE, width: 1200, height: 630, alt: SOLSTICE_OG_ALT }
+                : { url: post.ogImage }]
         : undefined;
     return {
         title: post.title,
@@ -66,6 +73,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
     const post = getPost(params.slug);
     if (!post) notFound();
     if (post.slug === WINTER_POST_SLUG) return <WinterPost post={post} />;
+    if (post.slug === SILENT_NIGHTS_POST_SLUG) return <SilentNightsPost post={post} />;
     const held = post.status === PREVIEW_HELD_STATUS;
     const related = relatedPosts(post);
 
