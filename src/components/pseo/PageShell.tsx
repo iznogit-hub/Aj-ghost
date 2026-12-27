@@ -13,6 +13,8 @@ const AMAZON_LAUNCH_PATHS = new Set([
     "/blog/winter-night-reading-ryan-kane/",
     "/thriller-picks/silent-nights-darker-secrets/",
     "/blog/silent-nights-darker-secrets-ryan-kane/",
+    "/thriller-picks/velvet-fracture-ryan-kane/",
+    "/blog/velvet-fracture-psychological-thrillers-ryan-kane/",
 ]);
 
 export function PageShell({
@@ -24,10 +26,10 @@ export function PageShell({
     children: ReactNode;
     currentPath: string;
     width?: "wide" | "narrow";
-    tone?: "site" | "winter" | "solstice";
+    tone?: "site" | "winter" | "solstice" | "velvet";
 }) {
     const measure = width === "narrow" ? "max-w-3xl" : "max-w-5xl";
-    const showBookfunnelGiveaway = tone === "winter" || tone === "solstice" ? false : !AMAZON_LAUNCH_PATHS.has(currentPath);
+    const showBookfunnelGiveaway = tone === "winter" || tone === "solstice" || tone === "velvet" ? false : !AMAZON_LAUNCH_PATHS.has(currentPath);
     if (tone === "winter") {
         return (
             <div className="min-h-screen bg-[#07090f] text-[#ddd6c8] selection:bg-[#e3c48a] selection:text-[#14110a]">
@@ -42,6 +44,17 @@ export function PageShell({
     if (tone === "solstice") {
         return (
             <div className="min-h-screen bg-[#060c0b] text-[#dce7e4] selection:bg-[#d8a85a] selection:text-[#0b1413]">
+                <Navbar />
+                <main className="pb-16 pt-28 md:pt-32">
+                    {children}
+                </main>
+                <Footer showBookfunnelGiveaway={false} />
+            </div>
+        );
+    }
+    if (tone === "velvet") {
+        return (
+            <div className="min-h-screen bg-[#0b080d] text-[#ece3e6] selection:bg-[#e8dcc8] selection:text-[#0b080d]">
                 <Navbar />
                 <main className="pb-16 pt-28 md:pt-32">
                     {children}
