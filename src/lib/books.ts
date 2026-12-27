@@ -47,6 +47,8 @@ export const LAUNCH_UTM_CAMPAIGNS = [LAUNCH_UTM_CAMPAIGN, SWAP_UTM_CAMPAIGN] as 
 export const WINTER_UTM_CAMPAIGN = "winter_snow_own_books";
 /** Silent Nights, Darker Secrets pages. Same UTM shape, own campaign, own-book Amazon links only. */
 export const SILENT_NIGHTS_UTM_CAMPAIGN = "silent_nights_own_books";
+/** Velvet Fracture pages. Same UTM shape, own campaign, own-book Amazon links only. */
+export const VELVET_FRACTURE_UTM_CAMPAIGN = "velvet_fracture_own_books";
 export const DIGITAL_ASCENT_LAUNCH_LANDING_URL =
     "https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec15_da_launch";
 export const DIGITAL_ASCENT_LAUNCH_BLOG_URL =
@@ -179,6 +181,15 @@ export function isWinterTrackedUrl(url: string, productUrl: string, medium: "lan
  */
 export function isSilentNightsTrackedUrl(url: string, productUrl: string, medium: "landing" | "blog"): boolean {
     return isCampaignTrackedUrl(url, productUrl, medium, SILENT_NIGHTS_UTM_CAMPAIGN);
+}
+
+/**
+ * Amazon product link for the Velvet Fracture pages.
+ * Campaign is velvet_fracture_own_books. Medium is landing or blog.
+ * Any other query parameter fails.
+ */
+export function isVelvetFractureTrackedUrl(url: string, productUrl: string, medium: "landing" | "blog"): boolean {
+    return isCampaignTrackedUrl(url, productUrl, medium, VELVET_FRACTURE_UTM_CAMPAIGN);
 }
 
 function isCampaignTrackedUrl(url: string, productUrl: string, medium: "landing" | "blog", campaign: string): boolean {

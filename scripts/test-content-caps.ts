@@ -18,8 +18,10 @@ import {
     isAllowedAmazonUrl,
     isLaunchTrackedUrl,
     isSilentNightsTrackedUrl,
+    isVelvetFractureTrackedUrl,
     isWinterTrackedUrl,
     SILENT_NIGHTS_UTM_CAMPAIGN,
+    VELVET_FRACTURE_UTM_CAMPAIGN,
     WINTER_UTM_CAMPAIGN,
 } from "@/lib/books";
 import { PREVIEW_HELD_STATUS } from "@/lib/content/preview-hold";
@@ -620,6 +622,64 @@ check("silent nights copy keeps Digital Ascent out now", silentText.includes("ou
 check("silent nights copy keeps the three Amazon ASINs", ["B0HVLDBPVS", "B0H9V75G1M", "B0H9SXX81F"].every((asin) => silentText.includes(asin)));
 check("silent nights copy keeps the internal links", ["/digital-ascent/", "/blog/digital-ascent-oxblood-signal/", "/blog/seven-hours-and-the-override/", "/blog/ryan-becomes-the-hunter/", "/thriller-picks/winter-night-thrillers/", "/blog/winter-night-reading-ryan-kane/", "/thriller-picks/silent-nights-darker-secrets/"].every((href) => silentText.includes(href)));
 check("silent nights art is the supplied files", ["hero_silent_nights_1200x500.jpg", "og_1200x630.jpg", "digital_ascent_600.jpg", "hunted_600.jpg", "fractured_ground_600.jpg"].every((name) => silentText.includes(name) && fs.existsSync(path.join(repo, "public/silent-nights", name))));
+
+const VELVET_DA_LANDING = `https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=landing&utm_campaign=${VELVET_FRACTURE_UTM_CAMPAIGN}`;
+const VELVET_DA_BLOG = `https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=blog&utm_campaign=${VELVET_FRACTURE_UTM_CAMPAIGN}`;
+check("velvet fracture campaign is not a silent nights url", !isSilentNightsTrackedUrl(VELVET_DA_LANDING, DIGITAL_ASCENT_AMAZON_URL, "landing"));
+check("velvet fracture landing url is tracked for its own pages", isVelvetFractureTrackedUrl(VELVET_DA_LANDING, DIGITAL_ASCENT_AMAZON_URL, "landing"));
+check("velvet fracture blog url is tracked for its own pages", isVelvetFractureTrackedUrl(VELVET_DA_BLOG, DIGITAL_ASCENT_AMAZON_URL, "blog"));
+check("velvet fracture blog medium is not a landing url", !isVelvetFractureTrackedUrl(VELVET_DA_BLOG, DIGITAL_ASCENT_AMAZON_URL, "landing"));
+
+const velvetLanding = real.landings.find((page) => page.id === "LP-P14");
+const velvetPost = real.posts.find((post) => post.id === "BL-P14");
+check("velvet fracture landing is LP-P14", velvetLanding?.pageKind === "promo_derived" && velvetLanding.route === "/thriller-picks/velvet-fracture-ryan-kane/" && velvetLanding.status === "published");
+check("velvet fracture essay is BL-P14", velvetPost?.slug === "velvet-fracture-psychological-thrillers-ryan-kane" && velvetPost.status === "published");
+check("velvet fracture pages use Dec 27 midnight", velvetLanding?.publishDate === "2026-12-27" && velvetLanding.publishAt === "2026-12-27T00:00:00Z" && velvetPost?.publishDate === "2026-12-27" && velvetPost.publishAt === "2026-12-27T00:00:00Z");
+check("velvet fracture pages are live at midnight", !!velvetLanding && !!velvetPost && isLive(velvetLanding, new Date("2026-12-27T00:00:00Z")) && isLive(velvetPost, new Date("2026-12-27T00:00:00Z")));
+check("velvet fracture landing intro stays in range", !!velvetLanding && wordCount(velvetLanding.intro) >= 90 && wordCount(velvetLanding.intro) <= 250);
+check("velvet fracture essay stays in range", !!velvetPost && velvetPost.wordCount >= 280 && velvetPost.wordCount <= 500);
+check("velvet fracture CTA is the velvet fracture campaign", velvetLanding?.cta.url === VELVET_DA_LANDING && velvetPost?.cta.url === VELVET_DA_BLOG);
+check("velvet fracture HUNTED card is the prequel on Amazon", !!velvetLanding?.ownBooks.some((book) => book.title === "HUNTED" && book.cover === "/velvet-fracture/hunted_600.jpg" && book.url.includes("B0H9V75G1M") && /The Ryan Kane Series Prequel/.test(`${book.kicker} ${book.alt}`)));
+check("velvet fracture review link is the untracked FRACTURED GROUND review", velvetLanding?.reviewLink?.url === FRACTURED_GROUND_REVIEW_URL && velvetLanding?.reviewLink?.text === "Leave an Honest Review of FRACTURED GROUND");
+const dec27 = publicPaths(real, new Date("2026-12-27T00:05:00Z")).map((item) => item.path);
+check("sitemap includes the velvet fracture landing and essay", dec27.includes("/thriller-picks/velvet-fracture-ryan-kane/") && dec27.includes("/blog/velvet-fracture-psychological-thrillers-ryan-kane/"));
+check("sitemap still includes the silent nights pages", dec27.includes("/thriller-picks/silent-nights-darker-secrets/") && dec27.includes("/blog/silent-nights-darker-secrets-ryan-kane/"));
+const velvetFiles = [
+    path.join(repo, "content/landing/velvet-fracture-ryan-kane.json"),
+    path.join(repo, "content/blog/velvet-fracture-psychological-thrillers-ryan-kane.mdx"),
+    path.join(repo, "src/app/thriller-picks/velvet-fracture-ryan-kane/page.tsx"),
+    path.join(repo, "src/components/pseo/VelvetFracturePost.tsx"),
+].map((file) => fs.readFileSync(file, "utf8"));
+const velvetText = velvetFiles.join("\n");
+for (const needle of [
+    "bookfunnel.com",
+    "booksprout.co",
+    "ryan-kane-series-reading-order",
+    "Links block",
+    "CONTENT PREP ONLY",
+    "Draft preview",
+    "Not published",
+    "coming soon",
+    "Coming soon",
+    "Patricia",
+    "Neary",
+    "B0HS59G6MB",
+    "B0HJS668XN",
+    "Book One",
+    "Book 1",
+    "Grok",
+    "Nazarick",
+    "Netherfiend",
+    "Swytch",
+]) {
+    check(`velvet fracture copy omits ${JSON.stringify(needle)}`, !velvetText.includes(needle));
+}
+check("velvet fracture copy keeps the HUNTED free copy line", velvetText.includes("Want your free copy? Like, subscribe, share, and message us FREE COPY."));
+check("velvet fracture copy keeps Digital Ascent out now", velvetText.includes("out now"));
+check("velvet fracture copy keeps the three Amazon ASINs", ["B0HVLDBPVS", "B0H9V75G1M", "B0H9SXX81F"].every((asin) => velvetText.includes(asin)));
+check("velvet fracture copy keeps the internal links", ["/digital-ascent/", "/blog/digital-ascent-oxblood-signal/", "/blog/seven-hours-and-the-override/", "/blog/ryan-becomes-the-hunter/", "/thriller-picks/silent-nights-darker-secrets/", "/blog/silent-nights-darker-secrets-ryan-kane/", "/thriller-picks/velvet-fracture-ryan-kane/"].every((href) => velvetText.includes(href)));
+check("velvet fracture art is the supplied files", ["hero_velvet_fracture_1200x500.jpg", "og_1200x630.jpg", "digital_ascent_600.jpg", "hunted_600.jpg", "fractured_ground_600.jpg"].every((name) => velvetText.includes(name) && fs.existsSync(path.join(repo, "public/velvet-fracture", name))));
+check("velvet fracture fonts stay local", /from ["']next\/font\/local["']/.test(fs.readFileSync(path.join(repo, "src/components/pseo/velvet-fracture.tsx"), "utf8")) && !/from ["']next\/font\/google["']/.test(fs.readFileSync(path.join(repo, "src/components/pseo/velvet-fracture.tsx"), "utf8")));
 
 const caseFiles = [
     "src/app/investigations/case-01-seventy-two-hours/page.tsx",
