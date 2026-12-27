@@ -17,9 +17,11 @@ import {
     HUNTED_REVIEW_URL,
     isAllowedAmazonUrl,
     isLaunchTrackedUrl,
+    isChristmasArcTrackedUrl,
     isSilentNightsTrackedUrl,
     isVelvetFractureTrackedUrl,
     isWinterTrackedUrl,
+    CHRISTMAS_ARC_UTM_CAMPAIGN,
     SILENT_NIGHTS_UTM_CAMPAIGN,
     VELVET_FRACTURE_UTM_CAMPAIGN,
     WINTER_UTM_CAMPAIGN,
@@ -680,6 +682,69 @@ check("velvet fracture copy keeps the three Amazon ASINs", ["B0HVLDBPVS", "B0H9V
 check("velvet fracture copy keeps the internal links", ["/digital-ascent/", "/blog/digital-ascent-oxblood-signal/", "/blog/seven-hours-and-the-override/", "/blog/ryan-becomes-the-hunter/", "/thriller-picks/silent-nights-darker-secrets/", "/blog/silent-nights-darker-secrets-ryan-kane/", "/thriller-picks/velvet-fracture-ryan-kane/"].every((href) => velvetText.includes(href)));
 check("velvet fracture art is the supplied files", ["hero_velvet_fracture_1200x500.jpg", "og_1200x630.jpg", "digital_ascent_600.jpg", "hunted_600.jpg", "fractured_ground_600.jpg"].every((name) => velvetText.includes(name) && fs.existsSync(path.join(repo, "public/velvet-fracture", name))));
 check("velvet fracture fonts stay local", /from ["']next\/font\/local["']/.test(fs.readFileSync(path.join(repo, "src/components/pseo/velvet-fracture.tsx"), "utf8")) && !/from ["']next\/font\/google["']/.test(fs.readFileSync(path.join(repo, "src/components/pseo/velvet-fracture.tsx"), "utf8")));
+
+const CHRISTMAS_DA_LANDING = `https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=landing&utm_campaign=${CHRISTMAS_ARC_UTM_CAMPAIGN}`;
+const CHRISTMAS_DA_BLOG = `https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=blog&utm_campaign=${CHRISTMAS_ARC_UTM_CAMPAIGN}`;
+check("christmas arc campaign is not a velvet fracture url", !isVelvetFractureTrackedUrl(CHRISTMAS_DA_LANDING, DIGITAL_ASCENT_AMAZON_URL, "landing"));
+check("christmas arc landing url is tracked for its own pages", isChristmasArcTrackedUrl(CHRISTMAS_DA_LANDING, DIGITAL_ASCENT_AMAZON_URL, "landing"));
+check("christmas arc blog url is tracked for its own pages", isChristmasArcTrackedUrl(CHRISTMAS_DA_BLOG, DIGITAL_ASCENT_AMAZON_URL, "blog"));
+check("christmas arc blog medium is not a landing url", !isChristmasArcTrackedUrl(CHRISTMAS_DA_BLOG, DIGITAL_ASCENT_AMAZON_URL, "landing"));
+
+const christmasLanding = real.landings.find((page) => page.id === "LP-P15");
+const christmasPost = real.posts.find((post) => post.id === "BL-P15");
+check("christmas arc landing is LP-P15", christmasLanding?.pageKind === "promo_derived" && christmasLanding.route === "/thriller-picks/digital-ascent-christmas-arc/" && christmasLanding.status === "published");
+check("christmas arc essay is BL-P15", christmasPost?.slug === "christmas-arc-digital-ascent-ryan-kane" && christmasPost.status === "published");
+check("christmas arc pages use Dec 27 midnight", christmasLanding?.publishDate === "2026-12-27" && christmasLanding.publishAt === "2026-12-27T00:00:00Z" && christmasPost?.publishDate === "2026-12-27" && christmasPost.publishAt === "2026-12-27T00:00:00Z");
+check("christmas arc pages are live at midnight", !!christmasLanding && !!christmasPost && isLive(christmasLanding, new Date("2026-12-27T00:00:00Z")) && isLive(christmasPost, new Date("2026-12-27T00:00:00Z")));
+check("christmas arc landing intro stays in range", !!christmasLanding && wordCount(christmasLanding.intro) >= 90 && wordCount(christmasLanding.intro) <= 250);
+check("christmas arc essay stays in range", !!christmasPost && christmasPost.wordCount >= 280 && christmasPost.wordCount <= 500);
+check("christmas arc CTA is the christmas arc campaign", christmasLanding?.cta.url === CHRISTMAS_DA_LANDING && christmasPost?.cta.url === CHRISTMAS_DA_BLOG);
+check("christmas arc HUNTED card is the prequel on Amazon", !!christmasLanding?.ownBooks.some((book) => book.title === "HUNTED" && book.cover === "/christmas-arc/hunted_600.jpg" && book.url.includes("B0H9V75G1M") && /The Ryan Kane Series Prequel/.test(`${book.kicker} ${book.alt}`)));
+check("christmas arc review link is the untracked FRACTURED GROUND review", christmasLanding?.reviewLink?.url === FRACTURED_GROUND_REVIEW_URL && christmasLanding?.reviewLink?.text === "Leave an Honest Review of FRACTURED GROUND");
+check("christmas arc landing keeps the untracked BookSprout ARC", !!christmasLanding?.secondaryLinks.some((link) => link.url === DIGITAL_ASCENT_ARC_URL));
+check("sitemap includes the christmas arc landing and essay", dec27.includes("/thriller-picks/digital-ascent-christmas-arc/") && dec27.includes("/blog/christmas-arc-digital-ascent-ryan-kane/"));
+check("sitemap still includes the velvet fracture pages", dec27.includes("/thriller-picks/velvet-fracture-ryan-kane/") && dec27.includes("/blog/velvet-fracture-psychological-thrillers-ryan-kane/"));
+const christmasFiles = [
+    path.join(repo, "content/landing/digital-ascent-christmas-arc.json"),
+    path.join(repo, "content/blog/christmas-arc-digital-ascent-ryan-kane.mdx"),
+    path.join(repo, "src/app/thriller-picks/digital-ascent-christmas-arc/page.tsx"),
+    path.join(repo, "src/components/pseo/ChristmasArcPost.tsx"),
+].map((file) => fs.readFileSync(file, "utf8"));
+const christmasText = christmasFiles.join("\n");
+for (const needle of [
+    "bookfunnel.com",
+    "ryan-kane-series-reading-order",
+    "Links block",
+    "CONTENT PREP ONLY",
+    "Draft preview",
+    "Not published",
+    "coming soon",
+    "Coming soon",
+    "Patricia",
+    "Neary",
+    "B0HS59G6MB",
+    "B0HJS668XN",
+    "Book One",
+    "Book 1",
+    "Grok",
+    "Nazarick",
+    "Netherfiend",
+    "Swytch",
+    "free download",
+    "\u2014",
+    "\u2013",
+]) {
+    check(`christmas arc copy omits ${JSON.stringify(needle)}`, !christmasText.includes(needle));
+}
+check("christmas arc copy keeps the HUNTED free copy line", christmasText.includes("Want your free copy? Like, subscribe, share, and message us FREE COPY."));
+check("christmas arc copy keeps Digital Ascent out now", christmasText.includes("out now"));
+check("christmas arc copy keeps the three Amazon ASINs", ["B0HVLDBPVS", "B0H9V75G1M", "B0H9SXX81F"].every((asin) => christmasText.includes(asin)));
+check("christmas arc copy keeps the untracked BookSprout ARC", christmasText.includes(DIGITAL_ASCENT_ARC_URL) && !christmasText.includes(`${DIGITAL_ASCENT_ARC_URL}?`));
+check("christmas arc copy keeps the ARC review disclosure", christmasText.includes("Reviews are optional, and nothing is offered in return.") && christmasText.includes("If you received a free review copy, please say so in your review.") && christmasText.includes("Leave an Honest Review"));
+check("christmas arc copy keeps the internal links", ["/digital-ascent/", "/blog/digital-ascent-oxblood-signal/", "/blog/seven-hours-and-the-override/", "/blog/ryan-becomes-the-hunter/", "/thriller-picks/silent-nights-darker-secrets/", "/blog/silent-nights-darker-secrets-ryan-kane/", "/thriller-picks/digital-ascent-christmas-arc/"].every((href) => christmasText.includes(href)));
+check("christmas arc art is the supplied files", ["hero_christmas_arc_1200x500.jpg", "og_1200x630.jpg", "digital_ascent_600.jpg", "hunted_600.jpg", "fractured_ground_600.jpg"].every((name) => christmasText.includes(name) && fs.existsSync(path.join(repo, "public/christmas-arc", name))));
+check("christmas arc fonts stay local", /from ["']next\/font\/local["']/.test(fs.readFileSync(path.join(repo, "src/components/pseo/christmas-arc.tsx"), "utf8")) && !/from ["']next\/font\/google["']/.test(fs.readFileSync(path.join(repo, "src/components/pseo/christmas-arc.tsx"), "utf8")));
+check("christmas arc pages hide the BookFunnel giveaway", fs.readFileSync(path.join(repo, "src/components/pseo/PageShell.tsx"), "utf8").includes("/thriller-picks/digital-ascent-christmas-arc/") && fs.readFileSync(path.join(repo, "src/components/pseo/PageShell.tsx"), "utf8").includes("tone === \"hearth\""));
 
 const caseFiles = [
     "src/app/investigations/case-01-seventy-two-hours/page.tsx",

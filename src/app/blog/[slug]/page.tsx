@@ -10,6 +10,8 @@ import { PageShell } from "@/components/pseo/PageShell";
 import { PostCard, formatDate } from "@/components/pseo/PostCard";
 import { PreviewHeldBanner } from "@/components/pseo/PreviewHeldBanner";
 import { ShareBar } from "@/components/pseo/ShareBar";
+import { ChristmasArcPost, CHRISTMAS_ARC_POST_SLUG } from "@/components/pseo/ChristmasArcPost";
+import { CHRISTMAS_ARC_OG_ALT, CHRISTMAS_ARC_OG_IMAGE } from "@/components/pseo/christmas-arc";
 import { SilentNightsPost, SILENT_NIGHTS_POST_SLUG } from "@/components/pseo/SilentNightsPost";
 import { SOLSTICE_OG_ALT, SOLSTICE_OG_IMAGE } from "@/components/pseo/midnight-solstice";
 import { VelvetFracturePost, VELVET_FRACTURE_POST_SLUG } from "@/components/pseo/VelvetFracturePost";
@@ -35,6 +37,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     const winter = post.slug === WINTER_POST_SLUG;
     const silentNights = post.slug === SILENT_NIGHTS_POST_SLUG;
     const velvetFracture = post.slug === VELVET_FRACTURE_POST_SLUG;
+    const christmasArc = post.slug === CHRISTMAS_ARC_POST_SLUG;
     const image = post.ogImage
         ? [winter
             ? { url: post.ogImage, width: 1200, height: 675, alt: WINTER_OG_ALT }
@@ -42,7 +45,9 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
                 ? { url: SOLSTICE_OG_IMAGE, width: 1200, height: 630, alt: SOLSTICE_OG_ALT }
                 : velvetFracture
                     ? { url: VELVET_OG_IMAGE, width: 1200, height: 630, alt: VELVET_OG_ALT }
-                    : { url: post.ogImage }]
+                    : christmasArc
+                        ? { url: CHRISTMAS_ARC_OG_IMAGE, width: 1200, height: 630, alt: CHRISTMAS_ARC_OG_ALT }
+                        : { url: post.ogImage }]
         : undefined;
     return {
         title: post.title,
@@ -80,6 +85,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
     if (post.slug === WINTER_POST_SLUG) return <WinterPost post={post} />;
     if (post.slug === SILENT_NIGHTS_POST_SLUG) return <SilentNightsPost post={post} />;
     if (post.slug === VELVET_FRACTURE_POST_SLUG) return <VelvetFracturePost post={post} />;
+    if (post.slug === CHRISTMAS_ARC_POST_SLUG) return <ChristmasArcPost post={post} />;
     const held = post.status === PREVIEW_HELD_STATUS;
     const related = relatedPosts(post);
 
