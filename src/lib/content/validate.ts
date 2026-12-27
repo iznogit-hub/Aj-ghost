@@ -36,9 +36,11 @@ import {
     isHuntedUrl,
     isLaunchTrackedUrl,
     isOwnPromoBookUrl,
+    isChristmasArcTrackedUrl,
     isSilentNightsTrackedUrl,
     isVelvetFractureTrackedUrl,
     isWinterTrackedUrl,
+    CHRISTMAS_ARC_UTM_CAMPAIGN,
     SILENT_NIGHTS_UTM_CAMPAIGN,
     VELVET_FRACTURE_UTM_CAMPAIGN,
     WINTER_UTM_CAMPAIGN,
@@ -186,12 +188,13 @@ function validateLandings(landings: LandingPage[], books: MicroBook[], states: S
             const winter = isWinterSnowLanding(page);
             const silentNights = isSilentNightsLanding(page);
             const velvetFracture = isVelvetFractureLanding(page);
+            const christmasArc = isChristmasArcLanding(page);
             const ownTitles = new Set<string>();
             for (const book of page.ownBooks) {
                 if (!isOwnPromoBookUrl(book.url)) {
                     errors.push(`${page.file}: book "${book.title}" must use a HUNTED, FRACTURED GROUND, or Digital Ascent link.`);
                 }
-                if (!retail && !winter && !silentNights && !velvetFracture && /hunted/i.test(book.title) && !isHuntedUrl(book.url)) {
+                if (!retail && !winter && !silentNights && !velvetFracture && !christmasArc && /hunted/i.test(book.title) && !isHuntedUrl(book.url)) {
                     errors.push(`${page.file}: HUNTED must use the BookFunnel link, not Amazon.`);
                 }
                 if (ownTitles.has(book.title)) errors.push(`${page.file}: book "${book.title}" is repeated.`);
@@ -203,6 +206,8 @@ function validateLandings(landings: LandingPage[], books: MicroBook[], states: S
                 errors.push(...silentNightsLandingErrors(page));
             } else if (velvetFracture) {
                 errors.push(...velvetFractureLandingErrors(page));
+            } else if (christmasArc) {
+                errors.push(...christmasArcLandingErrors(page));
             } else if (retail) {
                 errors.push(...retailLaunchLandingErrors(page));
             } else {
@@ -236,7 +241,7 @@ function validateLandings(landings: LandingPage[], books: MicroBook[], states: S
         checkLength(errors, `${page.file} h1`, page.h1, 15, 140);
         checkLength(errors, `${page.file} local_angle.label`, page.localAngle.label, 3, 80);
         const introWords = wordCount(page.intro);
-        const introMin = isVelvetFractureLanding(page) ? 90 : isWinterSnowLanding(page) || isSilentNightsLanding(page) ? 100 : 150;
+        const introMin = isVelvetFractureLanding(page) || isChristmasArcLanding(page) ? 90 : isWinterSnowLanding(page) || isSilentNightsLanding(page) ? 100 : 150;
         if (introWords < introMin || introWords > 250) {
             errors.push(`${page.file}: intro must be ${introMin}–250 words so the page is not a thin copy of the shared story (has ${introWords}).`);
         }
@@ -267,7 +272,8 @@ function validateLandings(landings: LandingPage[], books: MicroBook[], states: S
         const winterLaunch = isWinterSnowLanding(page);
         const silentNightsLaunch = isSilentNightsLanding(page);
         const velvetFractureLaunch = isVelvetFractureLanding(page);
-        const retailLaunch = page.pageKind === "promo_derived" && isRetailLaunchLanding(page) && !winterLaunch && !silentNightsLaunch && !velvetFractureLaunch;
+        const christmasArcLaunch = isChristmasArcLanding(page);
+        const retailLaunch = page.pageKind === "promo_derived" && isRetailLaunchLanding(page) && !winterLaunch && !silentNightsLaunch && !velvetFractureLaunch && !christmasArcLaunch;
         if (winterLaunch) {
             if (!isWinterTrackedUrl(page.cta.url, DIGITAL_ASCENT_AMAZON_URL, "landing")) {
                 errors.push(`${page.file}: cta.url must be the Digital Ascent Amazon link with utm_source=ajghost_site, utm_medium=landing, and utm_campaign=${WINTER_UTM_CAMPAIGN}.`);
@@ -279,6 +285,10 @@ function validateLandings(landings: LandingPage[], books: MicroBook[], states: S
         } else if (velvetFractureLaunch) {
             if (!isVelvetFractureTrackedUrl(page.cta.url, DIGITAL_ASCENT_AMAZON_URL, "landing")) {
                 errors.push(`${page.file}: cta.url must be the Digital Ascent Amazon link with utm_source=ajghost_site, utm_medium=landing, and utm_campaign=${VELVET_FRACTURE_UTM_CAMPAIGN}.`);
+            }
+        } else if (christmasArcLaunch) {
+            if (!isChristmasArcTrackedUrl(page.cta.url, DIGITAL_ASCENT_AMAZON_URL, "landing")) {
+                errors.push(`${page.file}: cta.url must be the Digital Ascent Amazon link with utm_source=ajghost_site, utm_medium=landing, and utm_campaign=${CHRISTMAS_ARC_UTM_CAMPAIGN}.`);
             }
         } else if (retailLaunch) {
             if (!isLaunchTrackedUrl(page.cta.url, DIGITAL_ASCENT_AMAZON_URL, "landing")) {
@@ -299,7 +309,8 @@ function validateLandings(landings: LandingPage[], books: MicroBook[], states: S
             const huntedRetail = (retailLaunch && isLaunchTrackedUrl(link.url, HUNTED_AMAZON_URL, "landing"))
                 || (winterLaunch && isWinterTrackedUrl(link.url, HUNTED_AMAZON_URL, "landing"))
                 || (silentNightsLaunch && isSilentNightsTrackedUrl(link.url, HUNTED_AMAZON_URL, "landing"))
-                || (velvetFractureLaunch && isVelvetFractureTrackedUrl(link.url, HUNTED_AMAZON_URL, "landing"));
+                || (velvetFractureLaunch && isVelvetFractureTrackedUrl(link.url, HUNTED_AMAZON_URL, "landing"))
+                || (christmasArcLaunch && isChristmasArcTrackedUrl(link.url, HUNTED_AMAZON_URL, "landing"));
             if (!isAllowedAmazonUrl(link.url) && stripUrl(link.url) !== DIGITAL_ASCENT_ARC_URL && !huntedRetail) {
                 errors.push(`${page.file}: secondary link ${link.url} is not an allowed book link.`);
             }
@@ -317,7 +328,7 @@ function validateLandings(landings: LandingPage[], books: MicroBook[], states: S
         remember(errors, titles, `${page.file} title`, page.title);
         remember(errors, descriptions, `${page.file} meta_description`, page.metaDescription);
         remember(errors, headlines, `${page.file} h1`, page.h1);
-        if (!silentNightsLaunch && !velvetFractureLaunch) {
+        if (!silentNightsLaunch && !velvetFractureLaunch && !christmasArcLaunch) {
             trackShingles(errors, introShingles, page.intro, page.file, "intro", winterLaunch);
         }
     }
@@ -371,11 +382,13 @@ function validatePosts(posts: BlogPost[]): string[] {
         const winterPost = isWinterSnowPost(post);
         const silentNightsPost = isSilentNightsPost(post);
         const velvetFracturePost = isVelvetFracturePost(post);
+        const christmasArcPost = isChristmasArcPost(post);
         const hasLibraryLink = /\]\((\/free-thriller\/|\/free-reads\/|\/blog\/)/.test(post.body);
         const hasWinterLanding = winterPost && /\]\(\/thriller-picks\/winter-night-thrillers\/\)/.test(post.body);
         const hasSilentNightsLanding = silentNightsPost && /\]\(\/thriller-picks\/silent-nights-darker-secrets\/\)/.test(post.body);
         const hasVelvetFractureLanding = velvetFracturePost && /\]\(\/thriller-picks\/velvet-fracture-ryan-kane\/\)/.test(post.body);
-        if (!hasLibraryLink && !hasWinterLanding && !hasSilentNightsLanding && !hasVelvetFractureLanding) {
+        const hasChristmasArcLanding = christmasArcPost && /\]\(\/thriller-picks\/digital-ascent-christmas-arc\/\)/.test(post.body);
+        if (!hasLibraryLink && !hasWinterLanding && !hasSilentNightsLanding && !hasVelvetFractureLanding && !hasChristmasArcLanding) {
             errors.push(`${post.file}: body must link to a /free-thriller/, /free-reads/, or /blog/ URL.`);
         }
         if (winterPost) {
@@ -384,6 +397,8 @@ function validatePosts(posts: BlogPost[]): string[] {
             errors.push(...silentNightsPostErrors(post));
         } else if (velvetFracturePost) {
             errors.push(...velvetFracturePostErrors(post));
+        } else if (christmasArcPost) {
+            errors.push(...christmasArcPostErrors(post));
         } else if (isRetailLaunchPost(post)) {
             errors.push(...retailLaunchPostErrors(post));
         } else {
@@ -403,7 +418,7 @@ function validatePosts(posts: BlogPost[]): string[] {
         remember(errors, titles, `${post.file} title`, post.title);
         remember(errors, descriptions, `${post.file} meta_description`, post.metaDescription);
         remember(errors, hooks, `${post.file} hook`, post.hook);
-        if (!silentNightsPost && !velvetFracturePost) {
+        if (!silentNightsPost && !velvetFracturePost && !christmasArcPost) {
             trackShingles(errors, bodyShingles, post.body, post.file, "body", winterPost);
         }
     }
@@ -435,6 +450,7 @@ function scanRawContent(root: string): string[] {
                     || isWinterTrackedUrl(url, HUNTED_AMAZON_URL, medium)
                     || isSilentNightsTrackedUrl(url, HUNTED_AMAZON_URL, medium)
                     || isVelvetFractureTrackedUrl(url, HUNTED_AMAZON_URL, medium)
+                    || isChristmasArcTrackedUrl(url, HUNTED_AMAZON_URL, medium)
                 ),
             );
             if (huntedOnLaunch) continue;
@@ -492,13 +508,13 @@ function partnerCount(text: string, partner: string): number {
 }
 
 function isRetailLaunchLanding(page: LandingPage): boolean {
-    if (isWinterSnowLanding(page) || isSilentNightsLanding(page) || isVelvetFractureLanding(page)) return false;
+    if (isWinterSnowLanding(page) || isSilentNightsLanding(page) || isVelvetFractureLanding(page) || isChristmasArcLanding(page)) return false;
     if (isDigitalAscentRetailUrl(page.cta.url)) return true;
     return page.ownBooks.some((book) => /digital ascent/i.test(book.title) && isDigitalAscentRetailUrl(book.url));
 }
 
 function isRetailLaunchPost(post: BlogPost): boolean {
-    if (isWinterSnowPost(post) || isSilentNightsPost(post) || isVelvetFracturePost(post)) return false;
+    if (isWinterSnowPost(post) || isSilentNightsPost(post) || isVelvetFracturePost(post) || isChristmasArcPost(post)) return false;
     return isDigitalAscentRetailUrl(post.cta.url);
 }
 
@@ -521,6 +537,14 @@ function usesSilentNightsCampaign(url: string): boolean {
 function usesVelvetFractureCampaign(url: string): boolean {
     try {
         return new URL(url).searchParams.get("utm_campaign") === VELVET_FRACTURE_UTM_CAMPAIGN;
+    } catch {
+        return false;
+    }
+}
+
+function usesChristmasArcCampaign(url: string): boolean {
+    try {
+        return new URL(url).searchParams.get("utm_campaign") === CHRISTMAS_ARC_UTM_CAMPAIGN;
     } catch {
         return false;
     }
@@ -557,6 +581,17 @@ function isVelvetFracturePost(post: BlogPost): boolean {
     if (isVelvetFractureTrackedUrl(post.cta.url, DIGITAL_ASCENT_AMAZON_URL, "blog")) return true;
     if (post.body.includes(`utm_campaign=${VELVET_FRACTURE_UTM_CAMPAIGN}`)) return true;
     return post.internalLinks.some((link) => usesVelvetFractureCampaign(link.url));
+}
+
+function isChristmasArcLanding(page: LandingPage): boolean {
+    if (page.pageKind !== "promo_derived") return false;
+    return [page.cta.url, ...page.ownBooks.map((book) => book.url), ...page.secondaryLinks.map((link) => link.url)].some(usesChristmasArcCampaign);
+}
+
+function isChristmasArcPost(post: BlogPost): boolean {
+    if (isChristmasArcTrackedUrl(post.cta.url, DIGITAL_ASCENT_AMAZON_URL, "blog")) return true;
+    if (post.body.includes(`utm_campaign=${CHRISTMAS_ARC_UTM_CAMPAIGN}`)) return true;
+    return post.internalLinks.some((link) => usesChristmasArcCampaign(link.url));
 }
 
 const WINTER_COVERS: Record<string, string> = {
@@ -988,6 +1023,193 @@ function velvetFractureProseErrors(file: string, prose: string): string[] {
     }
     if (/\b(grok|nazarick|netherfiend|swytch)\b/i.test(prose) || /\bAI\b/.test(prose) || /\bbot\b/i.test(prose)) {
         errors.push(`${file}: Velvet Fracture pages cannot mention Grok, bot, AI, Nazarick, Netherfiend, or Swytch.`);
+    }
+    return errors;
+}
+
+const CHRISTMAS_ARC_COVERS: Record<string, string> = {
+    "digital ascent": "/christmas-arc/digital_ascent_600.jpg",
+    hunted: "/christmas-arc/hunted_600.jpg",
+    "fractured ground": "/christmas-arc/fractured_ground_600.jpg",
+};
+
+const CHRISTMAS_ARC_DISCLOSURE =
+    "Reviews are optional, and nothing is offered in return. If you received a free review copy, please say so in your review.";
+
+function christmasArcCoverFor(title: string): string | undefined {
+    const key = title.trim().toLowerCase();
+    return CHRISTMAS_ARC_COVERS[key];
+}
+
+function christmasArcLandingErrors(page: LandingPage): string[] {
+    const errors: string[] = [];
+    const file = page.file;
+    const ascent = page.ownBooks.find((book) => /digital ascent/i.test(book.title));
+    const hunted = page.ownBooks.find((book) => /^hunted$/i.test(book.title));
+    const ground = page.ownBooks.find((book) => /fractured ground/i.test(book.title));
+    if (!ascent || !isChristmasArcTrackedUrl(ascent.url, DIGITAL_ASCENT_AMAZON_URL, "landing")) {
+        errors.push(`${file}: Digital Ascent must use the tracked Amazon link (utm_medium=landing, utm_campaign=${CHRISTMAS_ARC_UTM_CAMPAIGN}).`);
+    }
+    if (!hunted || !isChristmasArcTrackedUrl(hunted.url, HUNTED_AMAZON_URL, "landing")) {
+        errors.push(`${file}: HUNTED on a Christmas ARC page must use https://www.amazon.com/dp/B0H9V75G1M with the Christmas ARC UTMs, not BookFunnel.`);
+    }
+    if (hunted && hunted.cover !== CHRISTMAS_ARC_COVERS.hunted) {
+        errors.push(`${file}: HUNTED must use ${CHRISTMAS_ARC_COVERS.hunted}.`);
+    }
+    if (hunted && !`${hunted.kicker} ${hunted.alt} ${hunted.blurb}`.includes("The Ryan Kane Series Prequel")) {
+        errors.push(`${file}: HUNTED must be called "The Ryan Kane Series Prequel".`);
+    }
+    if (!ground || !isChristmasArcTrackedUrl(ground.url, FRACTURED_GROUND_KINDLE_URL, "landing")) {
+        errors.push(`${file}: FRACTURED GROUND must use the Kindle link with the Christmas ARC UTMs.`);
+    }
+    for (const book of page.ownBooks) {
+        const expected = christmasArcCoverFor(book.title);
+        if (expected && book.cover !== expected) {
+            errors.push(`${file}: ${book.title} must use ${expected}.`);
+        }
+    }
+    const groundCard = ground ? `${ground.kicker} ${ground.hook} ${ground.blurb} ${ground.cta} ${ground.alt}` : "";
+    if (/\bbook\s*(one|two|three|[123])\b/i.test(groundCard)) {
+        errors.push(`${file}: FRACTURED GROUND copy cannot include a book number.`);
+    }
+    const urls = [
+        page.cta.url,
+        page.cta.urlTracked ?? "",
+        ...page.secondaryLinks.map((link) => link.url),
+        ...page.ownBooks.map((book) => book.url),
+        page.reviewLink?.url ?? "",
+        ...page.linkCards.map((link) => link.url),
+        ...page.internalLinks,
+    ];
+    if (urls.some((url) => /bookfunnel\.com/i.test(url))) {
+        errors.push(`${file}: Christmas ARC pages cannot include a BookFunnel link.`);
+    }
+    if (!page.secondaryLinks.some((link) => isUntrackedDigitalAscentUrl(link.url))) {
+        errors.push(`${file}: Christmas ARC pages must include the untracked Digital Ascent BookSprout ARC link.`);
+    }
+    if (urls.some((url) => /booksprout\.co/i.test(url) && !isUntrackedDigitalAscentUrl(url))) {
+        errors.push(`${file}: BookSprout links must stay untracked.`);
+    }
+    if (urls.some((url) => url.includes("/blog/ryan-kane-series-reading-order"))) {
+        errors.push(`${file}: do not link /blog/ryan-kane-series-reading-order/.`);
+    }
+    if (page.reviewLink?.url !== FRACTURED_GROUND_REVIEW_URL) {
+        errors.push(`${file}: review_link must be the untracked FRACTURED GROUND review URL.`);
+    }
+    if (page.ogImage !== "/christmas-arc/og_1200x630.jpg") {
+        errors.push(`${file}: og_image must be /christmas-arc/og_1200x630.jpg.`);
+    }
+    if (page.headerArt !== "/christmas-arc/hero_christmas_arc_1200x500.jpg") {
+        errors.push(`${file}: header_art must be /christmas-arc/hero_christmas_arc_1200x500.jpg.`);
+    }
+    const prose = [
+        page.title,
+        page.metaDescription,
+        page.h1,
+        page.intro,
+        page.localAngle.label,
+        page.localAngle.description,
+        page.huntedHook.text,
+        page.cta.text,
+        ...page.ownBooks.flatMap((book) => [book.kicker, book.hook, book.blurb, book.cta, book.alt]),
+        ...page.secondaryLinks.map((link) => link.text),
+        ...page.linkCards.map((link) => link.text),
+        page.reviewLink?.text ?? "",
+    ].join("\n");
+    errors.push(...christmasArcProseErrors(file, prose));
+    errors.push(...sharedCampaignErrors(file, urls));
+    return errors;
+}
+
+function christmasArcPostErrors(post: BlogPost): string[] {
+    const errors: string[] = [];
+    if (!isChristmasArcTrackedUrl(post.cta.url, DIGITAL_ASCENT_AMAZON_URL, "blog")) {
+        errors.push(`${post.file}: cta.url must be the Digital Ascent Amazon link with utm_medium=blog and utm_campaign=${CHRISTMAS_ARC_UTM_CAMPAIGN}.`);
+    }
+    if (post.wordCount > 500) {
+        errors.push(`${post.file}: Christmas ARC posts must be 280–500 words (has ${post.wordCount}).`);
+    }
+    const linkBlob = [post.cta.url, ...post.internalLinks.map((link) => link.url), post.body].join("\n");
+    if (/bookfunnel\.com/i.test(linkBlob)) {
+        errors.push(`${post.file}: Christmas ARC posts cannot include a BookFunnel link.`);
+    }
+    if (!post.body.includes(DIGITAL_ASCENT_ARC_URL) || !post.internalLinks.some((link) => isUntrackedDigitalAscentUrl(link.url))) {
+        errors.push(`${post.file}: Christmas ARC posts must include the untracked Digital Ascent BookSprout ARC link.`);
+    }
+    const booksproutLinks = [
+        ...post.internalLinks.map((link) => link.url).filter((url) => /booksprout\.co/i.test(url)),
+        ...(post.body.match(/https?:\/\/booksprout\.co\/[^\s)"']+/gi) ?? []),
+    ];
+    if (booksproutLinks.some((url) => !isUntrackedDigitalAscentUrl(url))) {
+        errors.push(`${post.file}: BookSprout links must stay untracked.`);
+    }
+    if (linkBlob.includes("/blog/ryan-kane-series-reading-order")) {
+        errors.push(`${post.file}: do not link /blog/ryan-kane-series-reading-order/.`);
+    }
+    if (!post.body.includes("](/thriller-picks/digital-ascent-christmas-arc/)")) {
+        errors.push(`${post.file}: body must link to /thriller-picks/digital-ascent-christmas-arc/.`);
+    }
+    if (!post.body.includes("Want your free copy? Like, subscribe, share, and message us FREE COPY.")) {
+        errors.push(`${post.file}: keep the approved HUNTED CTA line.`);
+    }
+    if (!post.body.includes(CHRISTMAS_ARC_DISCLOSURE) || !/Leave an Honest Review/.test(post.body)) {
+        errors.push(`${post.file}: keep the ARC review disclosure note and the Leave an Honest Review label.`);
+    }
+    if (post.ogImage !== "/christmas-arc/og_1200x630.jpg") {
+        errors.push(`${post.file}: og_image must be /christmas-arc/og_1200x630.jpg.`);
+    }
+    const huntedLinks = [
+        ...post.internalLinks.map((link) => link.url),
+        ...(post.body.match(/https?:\/\/(?:www\.)?amazon\.com\/dp\/B0H9V75G1M[^\s)"']*/gi) ?? []),
+    ];
+    for (const url of huntedLinks) {
+        if (!isHuntedRetailUrl(url)) continue;
+        if (!isChristmasArcTrackedUrl(url, HUNTED_AMAZON_URL, "blog")) {
+            errors.push(`${post.file}: HUNTED links must use the Amazon product URL with utm_medium=blog and utm_campaign=${CHRISTMAS_ARC_UTM_CAMPAIGN}.`);
+        }
+    }
+    const prose = [
+        proseWithoutLinks(post.body),
+        post.title,
+        post.metaDescription,
+        post.hook,
+        post.cta.text,
+        ...post.social.xThread,
+        ...post.social.carousel,
+        post.social.shortFormHook,
+        ...post.internalLinks.map((link) => link.text),
+    ].join("\n");
+    errors.push(...christmasArcProseErrors(post.file, prose));
+    const bodyAmazon = post.body.match(/https?:\/\/(?:www\.)?amazon\.com\/[^\s)"']+/gi) ?? [];
+    errors.push(...sharedCampaignErrors(post.file, [post.cta.url, ...post.internalLinks.map((link) => link.url), ...bodyAmazon]));
+    return errors;
+}
+
+function christmasArcProseErrors(file: string, prose: string): string[] {
+    const errors: string[] = [];
+    if (/coming soon/i.test(prose) || /content prep only/i.test(prose) || /draft preview/i.test(prose) || /not published/i.test(prose)) {
+        errors.push(`${file}: Christmas ARC pages cannot include draft or coming-soon notes.`);
+    }
+    if (/links block/i.test(prose)) {
+        errors.push(`${file}: the links block is a reference list, not page content.`);
+    }
+    if (/\bbook\s*(one|1)\b/i.test(prose)) {
+        errors.push(`${file}: HUNTED is The Ryan Kane Series Prequel, never Book One.`);
+    }
+    if (/patricia|neary|b0hs59g6mb/i.test(prose)) {
+        errors.push(`${file}: Christmas ARC pages promote only Digital Ascent, HUNTED, and FRACTURED GROUND.`);
+    }
+    if (/\b(grok|nazarick|netherfiend|swytch|agency)\b/i.test(prose) || /\bAI\b/.test(prose) || /\bbot\b/i.test(prose)) {
+        errors.push(`${file}: Christmas ARC pages cannot mention Grok, bot, AI, Nazarick, Netherfiend, Swytch, or agency.`);
+    }
+    if (/\bfree\s+download\b/i.test(prose)) {
+        errors.push(`${file}: Christmas ARC pages cannot offer a free download.`);
+    }
+    if (/[\u2013\u2014]/.test(prose)) {
+        errors.push(`${file}: Christmas ARC pages cannot include em or en dashes.`);
+    }
+    if (!/out now/i.test(prose)) {
+        errors.push(`${file}: Digital Ascent must be described as out now.`);
     }
     return errors;
 }
