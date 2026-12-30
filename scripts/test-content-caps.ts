@@ -828,6 +828,7 @@ check("team vs uses local fonts only", fs.readFileSync(path.join(repo, "src/app/
 check("team vs art slots exist", ["ryan.png", "ryan.webp", "skull.png", "skull.webp", "vs-hero.jpg", "vs-hero.webp", "vs-hero-mobile.jpg", "vs-hero-loop.gif", "og.jpg"].every((file) => fs.existsSync(path.join(repo, "public/team-ryan-vs-skull", file))));
 check("team vs drops cyan and hot pink", !/#18d8f5|#ff3d9a/i.test(teamVsFiles + fs.readFileSync(path.join(repo, "src/app/team-ryan-vs-team-skull/team-vs.css"), "utf8") + fs.readFileSync(path.join(repo, "src/components/team-vs/TeamVsAdmin.tsx"), "utf8")));
 check("team vs uses navy and gold brand tokens", fs.readFileSync(path.join(repo, "src/app/team-ryan-vs-team-skull/team-vs.css"), "utf8").includes("#030a1a") && fs.readFileSync(path.join(repo, "src/app/team-ryan-vs-team-skull/team-vs.css"), "utf8").includes("#d4a827"));
+check("team vs redis accepts Upstash and Vercel KV env names", ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN", "KV_REST_API_URL", "KV_REST_API_TOKEN"].every((name) => fs.readFileSync(path.join(repo, "src/lib/team-vs/upstash-store.ts"), "utf8").includes(name)));
 check("comment filter rejects links", !filterCommentInput("Ada", "Read this at https://spam.example", "").ok);
 check("comment filter rejects profanity", !filterCommentInput("Ada", "this is shit writing here", "").ok);
 check("comment filter accepts a clean note", filterCommentInput("Ada", "Ryan is the hunter now.", "").ok);
