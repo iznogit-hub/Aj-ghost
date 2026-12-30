@@ -15,6 +15,7 @@ export function TeamVsAdmin() {
         setError("");
         const response = await fetch("/api/team-vs/admin/", {
             headers: { "x-team-vs-admin": key },
+            cache: "no-store",
         });
         const data = (await response.json()) as { ok?: boolean; comments?: TeamComment[]; error?: string };
         if (!response.ok) {
@@ -31,6 +32,7 @@ export function TeamVsAdmin() {
             method: "POST",
             headers: { "Content-Type": "application/json", "x-team-vs-admin": key },
             body: JSON.stringify({ id, key }),
+            cache: "no-store",
         });
         const data = (await response.json()) as { comments?: TeamComment[]; error?: string };
         if (!response.ok) {

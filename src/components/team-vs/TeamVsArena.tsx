@@ -27,15 +27,6 @@ type BookLinks = {
     digitalReview: string;
 };
 
-const emptyState: TeamState = {
-    ready: false,
-    ryan: 0,
-    skull: 0,
-    comments: [],
-    yourTeam: null,
-    message: "Voting opens soon.",
-};
-
 function visitorId(): string {
     try {
         const existing = localStorage.getItem(VISITOR_STORAGE_KEY);
@@ -65,8 +56,8 @@ function Fighter({ team }: { team: TeamId }) {
     );
 }
 
-export function TeamVsArena({ books }: { books: BookLinks }) {
-    const [state, setState] = useState<TeamState>(emptyState);
+export function TeamVsArena({ books, initialState }: { books: BookLinks; initialState: TeamState }) {
+    const [state, setState] = useState<TeamState>(initialState);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
     const [name, setName] = useState("");
@@ -81,7 +72,9 @@ export function TeamVsArena({ books }: { books: BookLinks }) {
 
     async function refresh() {
         const response = await fetch("/api/team-vs/state/", { cache: "no-store" });
+        if (!response.ok) return;
         const data = (await response.json()) as TeamState;
+        if (!data || typeof data.ready !== "boolean") return;
         setState(data);
         if (data.yourTeam) {
             try {
@@ -93,7 +86,7 @@ export function TeamVsArena({ books }: { books: BookLinks }) {
     }
 
     useEffect(() => {
-        void refresh().catch(() => setState(emptyState));
+        void refresh().catch(() => undefined);
     }, []);
 
     async function vote(team: TeamId) {
@@ -135,6 +128,7 @@ export function TeamVsArena({ books }: { books: BookLinks }) {
             } else {
                 setState(data);
                 setComment("");
+                void refresh().catch(() => undefined);
             }
         } catch {
             setError("Could not post that comment.");
