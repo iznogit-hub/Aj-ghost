@@ -8,10 +8,17 @@ import type { RateRecord, TeamComment, TeamState, TeamStore, VoteRecord } from "
 const PREFIX = "teamvs:";
 
 function creds(): { url: string; token: string } | null {
-    const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
-    const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
-    if (!url || !token) return null;
-    return { url: url.replace(/\/$/, ""), token };
+    const upstashUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
+    const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+    if (upstashUrl && upstashToken) {
+        return { url: upstashUrl.replace(/\/$/, ""), token: upstashToken };
+    }
+    const kvUrl = process.env.KV_REST_API_URL?.trim();
+    const kvToken = process.env.KV_REST_API_TOKEN?.trim();
+    if (kvUrl && kvToken) {
+        return { url: kvUrl.replace(/\/$/, ""), token: kvToken };
+    }
+    return null;
 }
 
 async function redis<T>(command: (string | number)[]): Promise<T> {
