@@ -49,3 +49,6 @@ next-env.d.ts
 __pycache__/
 *.py[cod]
 *$py.class
+
+# local team-vs vote store
+.data/

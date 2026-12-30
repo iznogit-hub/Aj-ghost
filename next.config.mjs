@@ -22,6 +22,7 @@ const nextConfig = {
     ];
   },
   experimental: {
+    serverComponentsExternalPackages: ["firebase-admin"],
     outputFileTracingIncludes: {
       "/api/geo-hint": ["./content/**/*"],
       "/api/cron/publish": ["./content/**/*"],

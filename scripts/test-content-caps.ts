@@ -31,6 +31,8 @@ import { geoCatalog, pickGeoHint } from "@/lib/content/geo";
 import { publicPaths } from "@/lib/content/paths";
 import { isLive, wordCount } from "@/lib/content/text";
 import { monthlyCapErrors, readContent, validateContent } from "@/lib/content/validate";
+import { filterCommentInput } from "@/lib/team-vs/filter";
+import { HUNTED_FREE_COPY_CTA } from "@/lib/team-vs/constants";
 import { mapBlog, mapLanding } from "./import-month-plan";
 
 const repo = process.cwd();
@@ -202,7 +204,7 @@ check("Nov 21 includes San Antonio, the fellow-authors essay, Last Run, and the 
     "/free-reads/last-run/",
     "/free-thriller/texas/",
 ].every((route) => nov21.includes(route)));
-check("sitemap paths are only known routes", live.every((route) => route === "/" || route === "/digital-ascent/" || route.startsWith("/free-") || route.startsWith("/blog") || route.startsWith("/investigations/") || route === "/contact/"));
+check("sitemap paths are only known routes", live.every((route) => route === "/" || route === "/digital-ascent/" || route === "/team-ryan-vs-team-skull/" || route.startsWith("/free-") || route.startsWith("/blog") || route.startsWith("/investigations/") || route === "/contact/"));
 
 check("draft_planned stays offline", !isLive({ publishDate: "2020-01-01", publishAt: "2020-01-01T00:00:00Z", status: "draft_planned" }, new Date("2026-11-18T00:00:00Z")));
 check("scheduled past date is live", isLive({ publishDate: "2026-11-10", publishAt: "2026-11-10T15:00:00Z", status: "scheduled" }, new Date("2026-11-18T00:00:00Z")));
@@ -785,6 +787,51 @@ for (const needle of [
     check(`case 01 copy omits ${JSON.stringify(needle)}`, !caseLower.includes(needle.toLowerCase()));
 }
 check("case 01 sitemap paths", publicPaths(real, new Date("2026-12-18T12:00:00Z")).some((item) => item.path === "/investigations/case-01-seventy-two-hours/") && publicPaths(real, new Date("2026-12-18T12:00:00Z")).some((item) => item.path === "/blog/case-01-seventy-two-hours/"));
+check("sitemap includes team ryan vs team skull", publicPaths(real, new Date("2026-12-30T12:00:00Z")).some((item) => item.path === "/team-ryan-vs-team-skull/"));
+
+const teamVsFiles = [
+    "src/app/team-ryan-vs-team-skull/page.tsx",
+    "src/components/team-vs/TeamVsArena.tsx",
+    "src/lib/team-vs/constants.ts",
+].map((file) => fs.readFileSync(path.join(repo, file), "utf8")).join("\n");
+const teamVsLower = teamVsFiles.toLowerCase();
+for (const needle of [
+    "bookfunnel.com",
+    "bookfunnel giveaway",
+    "free download",
+    "book one",
+    "coming soon",
+    "i'm in",
+    "veteran",
+    "military",
+    "afghanistan",
+    "kandahar",
+    "dana fischer",
+    "instagram",
+    "reddit",
+    "nazarick",
+    "netherfiend",
+    "swytch",
+    "grok",
+    "ryan-kane-series-reading-order",
+    "investigations/case-01-seventy-two-hours",
+    "blog/case-01-seventy-two-hours",
+    "claire",
+]) {
+    check(`team vs copy omits ${JSON.stringify(needle)}`, !teamVsLower.includes(needle));
+}
+check("team vs keeps the free copy CTA", teamVsFiles.includes(HUNTED_FREE_COPY_CTA));
+check("team vs labels HUNTED as the prequel", teamVsFiles.includes("The Ryan Kane Series Prequel"));
+check("team vs uses the Dec 31 campaign UTMs", teamVsFiles.includes("team_ryan_vs_skull_dec31") && teamVsFiles.includes("utm_medium=landing"));
+check("team vs review links stay untracked", teamVsFiles.includes("HUNTED_REVIEW_URL") && teamVsFiles.includes("FRACTURED_GROUND_REVIEW_URL") && teamVsFiles.includes("DIGITAL_ASCENT_REVIEW_URL"));
+check("team vs uses local fonts only", fs.readFileSync(path.join(repo, "src/app/team-ryan-vs-team-skull/fonts.ts"), "utf8").includes("next/font/local") && !fs.readFileSync(path.join(repo, "src/app/team-ryan-vs-team-skull/page.tsx"), "utf8").includes("next/font/google"));
+check("team vs art slots exist", ["ryan.png", "ryan.webp", "skull.png", "skull.webp", "vs-hero.jpg", "vs-hero.webp", "vs-hero-mobile.jpg", "vs-hero-loop.gif", "og.jpg"].every((file) => fs.existsSync(path.join(repo, "public/team-ryan-vs-skull", file))));
+check("team vs drops cyan and hot pink", !/#18d8f5|#ff3d9a/i.test(teamVsFiles + fs.readFileSync(path.join(repo, "src/app/team-ryan-vs-team-skull/team-vs.css"), "utf8") + fs.readFileSync(path.join(repo, "src/components/team-vs/TeamVsAdmin.tsx"), "utf8")));
+check("team vs uses navy and gold brand tokens", fs.readFileSync(path.join(repo, "src/app/team-ryan-vs-team-skull/team-vs.css"), "utf8").includes("#030a1a") && fs.readFileSync(path.join(repo, "src/app/team-ryan-vs-team-skull/team-vs.css"), "utf8").includes("#d4a827"));
+check("comment filter rejects links", !filterCommentInput("Ada", "Read this at https://spam.example", "").ok);
+check("comment filter rejects profanity", !filterCommentInput("Ada", "this is shit writing here", "").ok);
+check("comment filter accepts a clean note", filterCommentInput("Ada", "Ryan is the hunter now.", "").ok);
+check("comment filter rejects the honeypot", !filterCommentInput("Ada", "Ryan is the hunter now.", "http://bot").ok);
 check("case 01 uses the three Amazon constants", ["DIGITAL_ASCENT_AMAZON_URL", "HUNTED_AMAZON_URL", "FRACTURED_GROUND_KINDLE_URL"].every((name) => caseText.includes(name)));
 check("case 01 Amazon targets", DIGITAL_ASCENT_AMAZON_URL.endsWith("B0HVLDBPVS") && HUNTED_AMAZON_URL.endsWith("B0H9V75G1M") && FRACTURED_GROUND_KINDLE_URL.endsWith("B0H9SXX81F"));
 check("case 01 drop cap is the letter I", caseText.includes('className="dropcap">I</span>') && !caseText.includes("::first-letter"));
