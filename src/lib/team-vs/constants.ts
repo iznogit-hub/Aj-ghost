@@ -1,6 +1,10 @@
 export const TEAM_VS_PATH = "/team-ryan-vs-team-skull/";
+export const TEAM_VS_BLOG_PATH = "/blog/team-ryan-vs-team-skull/";
+export const TEAM_VS_BLOG_SLUG = "team-ryan-vs-team-skull";
 export const TEAM_VS_ADMIN_PATH = "/team-ryan-vs-team-skull/admin/";
 export const TEAM_VS_ASSET = "/team-ryan-vs-skull";
+export const TEAM_VS_OG_PATH = `${TEAM_VS_ASSET}/og.jpg`;
+export const TEAM_VS_OG_IMAGE = "https://ajghost.com/team-ryan-vs-skull/og.jpg";
 
 export const TEAM_VS_TITLE = "Choose your side: #TeamRyan vs #TeamSkull | AJ Ghost";
 export const TEAM_VS_DESCRIPTION =

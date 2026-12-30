@@ -105,7 +105,7 @@ export function postJsonLd(post: BlogPost) {
                 publisher: { "@type": "Organization", name: AUTHOR_NAME, url: base },
                 mainEntityOfPage: url,
             },
-            isDigitalAscentRetailUrl(post.cta.url)
+            isDigitalAscentRetailUrl(post.cta.url) || post.slug === "team-ryan-vs-team-skull"
                 ? {
                     "@type": "Book",
                     "@id": `${url}#hunted`,

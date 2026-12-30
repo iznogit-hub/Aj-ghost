@@ -38,12 +38,15 @@ import {
     isOwnPromoBookUrl,
     isChristmasArcTrackedUrl,
     isSilentNightsTrackedUrl,
+    isTeamVsTrackedUrl,
     isVelvetFractureTrackedUrl,
     isWinterTrackedUrl,
     CHRISTMAS_ARC_UTM_CAMPAIGN,
     SILENT_NIGHTS_UTM_CAMPAIGN,
+    TEAM_VS_UTM_CAMPAIGN,
     VELVET_FRACTURE_UTM_CAMPAIGN,
     WINTER_UTM_CAMPAIGN,
+    HUNTED_REVIEW_URL,
 } from "@/lib/books";
 import { parseBlogFile, parseCityCoords, parseLandingFile, parseMicrobookFile, parseStates } from "@/lib/content/parse";
 import { landingPath, stateByCode } from "@/lib/content/states";
@@ -383,12 +386,14 @@ function validatePosts(posts: BlogPost[]): string[] {
         const silentNightsPost = isSilentNightsPost(post);
         const velvetFracturePost = isVelvetFracturePost(post);
         const christmasArcPost = isChristmasArcPost(post);
+        const teamVsPost = isTeamVsPost(post);
         const hasLibraryLink = /\]\((\/free-thriller\/|\/free-reads\/|\/blog\/)/.test(post.body);
         const hasWinterLanding = winterPost && /\]\(\/thriller-picks\/winter-night-thrillers\/\)/.test(post.body);
         const hasSilentNightsLanding = silentNightsPost && /\]\(\/thriller-picks\/silent-nights-darker-secrets\/\)/.test(post.body);
         const hasVelvetFractureLanding = velvetFracturePost && /\]\(\/thriller-picks\/velvet-fracture-ryan-kane\/\)/.test(post.body);
         const hasChristmasArcLanding = christmasArcPost && /\]\(\/thriller-picks\/digital-ascent-christmas-arc\/\)/.test(post.body);
-        if (!hasLibraryLink && !hasWinterLanding && !hasSilentNightsLanding && !hasVelvetFractureLanding && !hasChristmasArcLanding) {
+        const hasTeamVsLanding = teamVsPost && /\]\(\/team-ryan-vs-team-skull\/\)/.test(post.body);
+        if (!hasLibraryLink && !hasWinterLanding && !hasSilentNightsLanding && !hasVelvetFractureLanding && !hasChristmasArcLanding && !hasTeamVsLanding) {
             errors.push(`${post.file}: body must link to a /free-thriller/, /free-reads/, or /blog/ URL.`);
         }
         if (winterPost) {
@@ -399,6 +404,8 @@ function validatePosts(posts: BlogPost[]): string[] {
             errors.push(...velvetFracturePostErrors(post));
         } else if (christmasArcPost) {
             errors.push(...christmasArcPostErrors(post));
+        } else if (teamVsPost) {
+            errors.push(...teamVsPostErrors(post));
         } else if (isRetailLaunchPost(post)) {
             errors.push(...retailLaunchPostErrors(post));
         } else {
@@ -418,7 +425,7 @@ function validatePosts(posts: BlogPost[]): string[] {
         remember(errors, titles, `${post.file} title`, post.title);
         remember(errors, descriptions, `${post.file} meta_description`, post.metaDescription);
         remember(errors, hooks, `${post.file} hook`, post.hook);
-        if (!silentNightsPost && !velvetFracturePost && !christmasArcPost) {
+        if (!silentNightsPost && !velvetFracturePost && !christmasArcPost && !teamVsPost) {
             trackShingles(errors, bodyShingles, post.body, post.file, "body", winterPost);
         }
     }
@@ -451,6 +458,7 @@ function scanRawContent(root: string): string[] {
                     || isSilentNightsTrackedUrl(url, HUNTED_AMAZON_URL, medium)
                     || isVelvetFractureTrackedUrl(url, HUNTED_AMAZON_URL, medium)
                     || isChristmasArcTrackedUrl(url, HUNTED_AMAZON_URL, medium)
+                    || isTeamVsTrackedUrl(url, HUNTED_AMAZON_URL, medium)
                 ),
             );
             if (huntedOnLaunch) continue;
@@ -592,6 +600,21 @@ function isChristmasArcPost(post: BlogPost): boolean {
     if (isChristmasArcTrackedUrl(post.cta.url, DIGITAL_ASCENT_AMAZON_URL, "blog")) return true;
     if (post.body.includes(`utm_campaign=${CHRISTMAS_ARC_UTM_CAMPAIGN}`)) return true;
     return post.internalLinks.some((link) => usesChristmasArcCampaign(link.url));
+}
+
+function usesTeamVsCampaign(url: string): boolean {
+    try {
+        return new URL(url).searchParams.get("utm_campaign") === TEAM_VS_UTM_CAMPAIGN;
+    } catch {
+        return false;
+    }
+}
+
+function isTeamVsPost(post: BlogPost): boolean {
+    if (post.slug === "team-ryan-vs-team-skull") return true;
+    if (post.cta.url === "/team-ryan-vs-team-skull/") return true;
+    if (post.body.includes(`utm_campaign=${TEAM_VS_UTM_CAMPAIGN}`)) return true;
+    return post.internalLinks.some((link) => usesTeamVsCampaign(link.url) || link.url === "/team-ryan-vs-team-skull/");
 }
 
 const WINTER_COVERS: Record<string, string> = {
@@ -1182,6 +1205,130 @@ function christmasArcPostErrors(post: BlogPost): string[] {
     errors.push(...christmasArcProseErrors(post.file, prose));
     const bodyAmazon = post.body.match(/https?:\/\/(?:www\.)?amazon\.com\/[^\s)"']+/gi) ?? [];
     errors.push(...sharedCampaignErrors(post.file, [post.cta.url, ...post.internalLinks.map((link) => link.url), ...bodyAmazon]));
+    return errors;
+}
+
+const TEAM_VS_CHOOSE_SIDE = "](/team-ryan-vs-team-skull/)";
+const TEAM_VS_FREE_COPY = "Want your free copy? Like, subscribe, share, and message us FREE COPY.";
+
+function teamVsPostErrors(post: BlogPost): string[] {
+    const errors: string[] = [];
+    if (post.cta.text !== "Choose your side" || post.cta.url !== "/team-ryan-vs-team-skull/") {
+        errors.push(`${post.file}: cta must be "Choose your side" linking to /team-ryan-vs-team-skull/.`);
+    }
+    if (post.wordCount < 500 || post.wordCount > 800) {
+        errors.push(`${post.file}: Team Ryan vs Team Skull posts must be 500–800 words (has ${post.wordCount}).`);
+    }
+    const chooseCount = post.body.split(TEAM_VS_CHOOSE_SIDE).length - 1;
+    if (chooseCount < 2) {
+        errors.push(`${post.file}: repeat the Choose your side link at the top and the bottom.`);
+    }
+    const linkBlob = [post.cta.url, ...post.internalLinks.map((link) => link.url), post.body].join("\n");
+    if (/bookfunnel\.com/i.test(linkBlob)) {
+        errors.push(`${post.file}: Team Ryan vs Team Skull posts cannot include a BookFunnel link.`);
+    }
+    if (/booksprout\.co/i.test(linkBlob)) {
+        errors.push(`${post.file}: Team Ryan vs Team Skull posts cannot include a BookSprout link.`);
+    }
+    if (linkBlob.includes("/blog/ryan-kane-series-reading-order")) {
+        errors.push(`${post.file}: do not link /blog/ryan-kane-series-reading-order/.`);
+    }
+    if (!post.body.includes(TEAM_VS_CHOOSE_SIDE)) {
+        errors.push(`${post.file}: body must link to /team-ryan-vs-team-skull/.`);
+    }
+    if (!post.body.includes(TEAM_VS_FREE_COPY)) {
+        errors.push(`${post.file}: keep the approved HUNTED CTA line.`);
+    }
+    if (post.ogImage !== "/team-ryan-vs-skull/og.jpg") {
+        errors.push(`${post.file}: og_image must be /team-ryan-vs-skull/og.jpg.`);
+    }
+    const huntedLinks = [
+        ...post.internalLinks.map((link) => link.url),
+        ...(post.body.match(/https?:\/\/(?:www\.)?amazon\.com\/dp\/B0H9V75G1M[^\s)"']*/gi) ?? []),
+    ];
+    for (const url of huntedLinks) {
+        if (!isHuntedRetailUrl(url)) continue;
+        if (!isTeamVsTrackedUrl(url, HUNTED_AMAZON_URL, "blog")) {
+            errors.push(`${post.file}: HUNTED links must use the Amazon product URL with utm_medium=blog and utm_campaign=${TEAM_VS_UTM_CAMPAIGN}.`);
+        }
+    }
+    const groundLinks = [
+        ...post.internalLinks.map((link) => link.url),
+        ...(post.body.match(/https?:\/\/(?:www\.)?amazon\.com\/dp\/B0H9SXX81F[^\s)"']*/gi) ?? []),
+    ];
+    for (const url of groundLinks) {
+        if (bareUrl(url) !== FRACTURED_GROUND_KINDLE_URL) continue;
+        if (!isTeamVsTrackedUrl(url, FRACTURED_GROUND_KINDLE_URL, "blog")) {
+            errors.push(`${post.file}: FRACTURED GROUND links must use the Amazon product URL with utm_medium=blog and utm_campaign=${TEAM_VS_UTM_CAMPAIGN}.`);
+        }
+    }
+    const ascentLinks = [
+        ...post.internalLinks.map((link) => link.url),
+        ...(post.body.match(/https?:\/\/(?:www\.)?amazon\.com\/dp\/B0HVLDBPVS[^\s)"']*/gi) ?? []),
+    ];
+    for (const url of ascentLinks) {
+        if (!isDigitalAscentRetailUrl(url)) continue;
+        if (!isTeamVsTrackedUrl(url, DIGITAL_ASCENT_AMAZON_URL, "blog")) {
+            errors.push(`${post.file}: Digital Ascent links must use the Amazon product URL with utm_medium=blog and utm_campaign=${TEAM_VS_UTM_CAMPAIGN}.`);
+        }
+    }
+    for (const review of [HUNTED_REVIEW_URL, FRACTURED_GROUND_REVIEW_URL, DIGITAL_ASCENT_REVIEW_URL]) {
+        if (!post.body.includes(review)) {
+            errors.push(`${post.file}: include the untracked Leave an Honest Review link ${review}.`);
+        }
+    }
+    if (!/Leave an Honest Review/.test(post.body)) {
+        errors.push(`${post.file}: keep the Leave an Honest Review label.`);
+    }
+    const prose = [
+        proseWithoutLinks(post.body),
+        post.title,
+        post.metaDescription,
+        post.hook,
+        post.cta.text,
+        ...post.social.xThread,
+        ...post.social.carousel,
+        post.social.shortFormHook,
+        ...post.internalLinks.map((link) => link.text),
+    ].join("\n");
+    errors.push(...teamVsProseErrors(post.file, prose));
+    const bodyAmazon = post.body.match(/https?:\/\/(?:www\.)?amazon\.com\/[^\s)"']+/gi) ?? [];
+    errors.push(...sharedCampaignErrors(post.file, [post.cta.url, ...post.internalLinks.map((link) => link.url), ...bodyAmazon]));
+    return errors;
+}
+
+function teamVsProseErrors(file: string, prose: string): string[] {
+    const errors: string[] = [];
+    if (/coming soon/i.test(prose) || /content prep only/i.test(prose) || /draft preview/i.test(prose) || /not published/i.test(prose)) {
+        errors.push(`${file}: Team Ryan vs Team Skull pages cannot include draft or coming-soon notes.`);
+    }
+    if (/\bbook\s*(one|1)\b/i.test(prose)) {
+        errors.push(`${file}: HUNTED is The Ryan Kane Series Prequel, never Book One.`);
+    }
+    if (/\bfree\s+download\b/i.test(prose)) {
+        errors.push(`${file}: Team Ryan vs Team Skull pages cannot offer a free download.`);
+    }
+    if (/\b(veteran|military|afghanistan|kandahar)\b/i.test(prose) || /\bVA\b/.test(prose)) {
+        errors.push(`${file}: Team Ryan vs Team Skull pages cannot mention veteran, military, VA, Afghanistan, or Kandahar.`);
+    }
+    if (/dana fischer|\bFBI\b|fake[- ]medic/i.test(prose)) {
+        errors.push(`${file}: Team Ryan vs Team Skull pages cannot include the banned spoilers.`);
+    }
+    if (/\b(grok|nazarick|netherfiend|swytch|agency)\b/i.test(prose) || /\bAI\b/.test(prose) || /\bbot\b/i.test(prose)) {
+        errors.push(`${file}: Team Ryan vs Team Skull pages cannot mention Grok, bot, AI, Nazarick, Netherfiend, Swytch, or agency.`);
+    }
+    if (/instagram|reddit|i['’]m in/i.test(prose)) {
+        errors.push(`${file}: Team Ryan vs Team Skull pages cannot mention Instagram, Reddit, or I'M IN.`);
+    }
+    if (!/out now/i.test(prose)) {
+        errors.push(`${file}: Digital Ascent must be described as out now.`);
+    }
+    if (!/The Ryan Kane Series Prequel/.test(prose)) {
+        errors.push(`${file}: HUNTED must be called "The Ryan Kane Series Prequel".`);
+    }
+    if (!/\bClaire\b/.test(prose) || !/\bSofia\b/.test(prose) || !/\bTony\b/.test(prose)) {
+        errors.push(`${file}: name Claire, Sofia and Tony, with no traits.`);
+    }
     return errors;
 }
 
