@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Footer from "@/sections/Footer";
-import Navbar from "@/sections/Navbar";
 import { JsonLd } from "@/components/pseo/JsonLd";
 import { TeamVsArena } from "@/components/team-vs/TeamVsArena";
 import {
@@ -91,9 +90,16 @@ export default function TeamRyanVsTeamSkullPage() {
 
     return (
         <div className={`team-vs ${vsDisplay.variable} ${vsReading.variable} ${vsLabel.variable}`}>
-            <Navbar />
+            <header className="team-vs-top">
+                <a href="/" className="team-vs-brand">
+                    AJ Ghost
+                </a>
+                <a href="#choose-side" className="team-vs-kicker">
+                    Choose your side
+                </a>
+            </header>
             <JsonLd data={jsonLd} />
-            <main className="pt-24 md:pt-28">
+            <main>
                 <div className="team-vs-hero">
                     <picture>
                         <source media="(max-width: 767px)" srcSet={`${TEAM_VS_ASSET}/vs-hero-mobile.jpg`} />

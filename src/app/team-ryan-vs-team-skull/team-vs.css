@@ -12,6 +12,24 @@
     color: inherit;
 }
 
+.team-vs-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid rgba(245, 243, 250, 0.08);
+}
+
+.team-vs-brand {
+    font-family: var(--font-vs-display), sans-serif;
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
 .team-vs-hero {
     position: relative;
     width: 100%;

@@ -295,11 +295,6 @@ export function TeamVsArena({ books }: { books: BookLinks }) {
                         Why this side?
                     </h2>
                     <p className="team-vs-copy">Pick a side first, then say why. Name is optional.</p>
-                    {error ? (
-                        <p className="team-vs-copy" role="alert" style={{ color: "#ff3d9a" }}>
-                            {error}
-                        </p>
-                    ) : null}
                     <form onSubmit={(event) => void postComment(event)} style={{ display: "grid", gap: "0.7rem", marginTop: "0.8rem" }}>
                         <label className="team-vs-hp">
                             Website
@@ -326,7 +321,12 @@ export function TeamVsArena({ books }: { books: BookLinks }) {
                                 required
                             />
                         </label>
-                        <button className="team-vs-btn ryan" type="submit" disabled={busy || !state.ready || !state.yourTeam}>
+                        {error ? (
+                            <p className="team-vs-copy" role="alert" style={{ color: "#ff3d9a", margin: 0 }}>
+                                {error}
+                            </p>
+                        ) : null}
+                        <button className={`team-vs-btn ${state.yourTeam === TEAM_SKULL ? "skull" : "ryan"}`} type="submit" disabled={busy || !state.ready || !state.yourTeam}>
                             Post comment
                         </button>
                     </form>
