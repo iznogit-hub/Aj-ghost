@@ -16,6 +16,7 @@ import {
     SERIES_NAME,
 } from "@/lib/books";
 import { siteUrl } from "@/lib/site";
+import { loadPublicTeamState } from "@/lib/team-vs/store";
 import {
     TEAM_VS_ASSET,
     TEAM_VS_DESCRIPTION,
@@ -26,7 +27,9 @@ import {
 import { vsDisplay, vsLabel, vsReading } from "./fonts";
 import "./team-vs.css";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const fetchCache = "force-no-store";
 
 const CAMPAIGN = "team_ryan_vs_skull_dec31";
 
@@ -65,8 +68,9 @@ export const metadata: Metadata = {
     },
 };
 
-export default function TeamRyanVsTeamSkullPage() {
+export default async function TeamRyanVsTeamSkullPage() {
     const base = siteUrl();
+    const initialState = await loadPublicTeamState();
     const jsonLd = {
         "@context": "https://schema.org",
         "@graph": [
@@ -103,7 +107,7 @@ export default function TeamRyanVsTeamSkullPage() {
                 <div className="team-vs-hero">
                     <TeamVsHero />
                 </div>
-                <TeamVsArena books={books} />
+                <TeamVsArena books={books} initialState={initialState} />
             </main>
             <Footer showBookfunnelGiveaway={false} />
         </div>

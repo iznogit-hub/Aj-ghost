@@ -4,6 +4,9 @@ import { TEAM_VS_ADMIN_PATH } from "@/lib/team-vs/constants";
 import { vsDisplay, vsLabel, vsReading } from "../fonts";
 import "../team-vs.css";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export const metadata: Metadata = {
     title: "Team vote comments | AJ Ghost",
     robots: { index: false, follow: false },
