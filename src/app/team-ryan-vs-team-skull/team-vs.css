@@ -317,6 +317,15 @@
     overflow: hidden;
 }
 
+.team-vs-blog-hero img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: min(62vh, 560px);
+    object-fit: cover;
+    object-position: center 28%;
+}
+
 .team-vs-blog-portraits {
     display: grid;
     grid-template-columns: 1fr auto 1fr;

@@ -892,7 +892,7 @@ check("team vs blog keeps Digital Ascent out now", /out now/i.test(teamVsBlogTex
 check("team vs blog keeps the three Amazon ASINs", ["B0HVLDBPVS", "B0H9V75G1M", "B0H9SXX81F"].every((asin) => teamVsBlogText.includes(asin)));
 check("team vs blog keeps the Dec 31 campaign UTMs", teamVsBlogText.includes("utm_medium=blog") && teamVsBlogText.includes("utm_campaign=team_ryan_vs_skull_dec31"));
 check("team vs blog keeps untracked review links", ["asin=B0H9V75G1M", "asin=B0H9SXX81F", "asin=B0HVLDBPVS"].every((asin) => teamVsBlogText.includes(`https://www.amazon.com/review/create-review?${asin}`)));
-check("team vs blog repeats Choose your side", (teamVsBlogText.split("](/team-ryan-vs-team-skull/)").length - 1) >= 2);
+check("team vs blog repeats Choose your side", (teamVsBlogText.split("](/team-ryan-vs-team-skull/)").length - 1) >= 2 && teamVsBlogText.includes("Choose your side"));
 check("team vs blog names Claire, Sofia and Tony", ["Claire", "Sofia", "Tony"].every((name) => teamVsBlogText.includes(name)));
 check("team vs blog uses the landing art", ["vs-hero.jpg", "vs-hero.webp", "vs-hero-mobile.jpg", "ryan.png", "ryan.webp", "skull.png", "skull.webp", "og.jpg"].every((name) => teamVsBlogText.includes(name) && fs.existsSync(path.join(repo, "public/team-ryan-vs-skull", name))));
 check("team vs blog fonts stay local", /from ["']next\/font\/local["']/.test(fs.readFileSync(path.join(repo, "src/app/team-ryan-vs-team-skull/fonts.ts"), "utf8")) && !/from ["']next\/font\/google["']/.test(fs.readFileSync(path.join(repo, "src/components/pseo/TeamVsPost.tsx"), "utf8")));

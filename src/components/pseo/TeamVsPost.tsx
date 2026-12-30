@@ -93,7 +93,7 @@ export async function TeamVsPost({ post }: { post: BlogPost }) {
         <PageShell currentPath={post.route} tone="teamvs">
             <JsonLd data={postJsonLd(post)} />
             <div className={`${vsDisplay.variable} ${vsReading.variable} ${vsLabel.variable}`}>
-                <picture>
+                <picture className="team-vs-blog-hero">
                     <source media="(max-width: 767px)" srcSet={`${TEAM_VS_ASSET}/vs-hero-mobile.jpg`} />
                     <source type="image/webp" srcSet={`${TEAM_VS_ASSET}/vs-hero.webp`} />
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -117,6 +117,9 @@ export async function TeamVsPost({ post }: { post: BlogPost }) {
                     </div>
                     <p className={`${vsLabel.className} mt-2 text-[11px] uppercase tracking-[0.22em] text-[#e6c04e]`}>The Ryan Kane Series</p>
                     <h1 className={`${vsDisplay.className} mb-[18px] mt-2 text-[40px] font-extrabold uppercase leading-[1.05] tracking-[1px] text-[#fdf8e8] sm:text-[54px]`}>{TEAM_VS_POST_H1}</h1>
+                    <p className="mt-4">
+                        <Link className="team-vs-btn ryan" href={TEAM_VS_PATH}>Choose your side</Link>
+                    </p>
                     <div className="team-vs-blog-portraits" aria-label="Ryan Kane and Skull">
                         <figure>
                             <picture>
