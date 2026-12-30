@@ -26,7 +26,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-    let body: { key?: unknown; id?: unknown } = {};
+    let body: { key?: unknown; id?: unknown; reset?: unknown } = {};
     try {
         body = (await request.json()) as typeof body;
     } catch {
@@ -35,10 +35,17 @@ export async function POST(request: Request) {
     if (!adminKeyConfigured() || !adminKeyMatches(keyFrom(request, body))) {
         return NextResponse.json({ ok: false, error: "Admin key required." }, { status: 401 });
     }
+    const store = getTeamStore();
+    if (body.reset === true) {
+        await store.reset();
+        return NextResponse.json(
+            { ok: true, reset: true, comments: [] },
+            { headers: { "Cache-Control": "private, no-store" } },
+        );
+    }
     if (typeof body.id !== "string" || !body.id) {
         return NextResponse.json({ ok: false, error: "Comment id required." }, { status: 400 });
     }
-    const store = getTeamStore();
     const deleted = await store.deleteComment(body.id);
     const comments = await store.listComments();
     return NextResponse.json(

@@ -131,5 +131,8 @@ export function createFileStore(): TeamStore {
         async listComments() {
             return read().comments.slice(0, COMMENT_LIST_LIMIT);
         },
+        async reset() {
+            write(empty());
+        },
     };
 }

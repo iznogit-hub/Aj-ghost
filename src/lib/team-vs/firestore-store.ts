@@ -179,5 +179,16 @@ export function createFirestoreStore(): TeamStore {
         async listComments() {
             return readComments();
         },
+        async reset() {
+            const firestore = db();
+            const collections = ["teamVsVoters", "teamVsComments", "teamVsRates"];
+            for (const name of collections) {
+                const snap = await firestore.collection(name).limit(400).get();
+                const batch = firestore.batch();
+                snap.docs.forEach((doc) => batch.delete(doc.ref));
+                if (!snap.empty) await batch.commit();
+            }
+            await firestore.collection("teamVs").doc("tally").set({ ryan: 0, skull: 0 });
+        },
     };
 }

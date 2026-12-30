@@ -44,4 +44,5 @@ export type TeamStore = {
     }): Promise<{ state: TeamState; error?: string }>;
     deleteComment(id: string): Promise<boolean>;
     listComments(): Promise<TeamComment[]>;
+    reset(): Promise<void>;
 };

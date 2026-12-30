@@ -185,5 +185,25 @@ export function createUpstashStore(): TeamStore {
         async listComments() {
             return readComments();
         },
+        async reset() {
+            const comments = (await redis<string[]>(["LRANGE", `${PREFIX}comments`, "0", "199"])) || [];
+            const ids = comments
+                .map((row) => parseJson<TeamComment>(row)?.id)
+                .filter((id): id is string => Boolean(id));
+            const voteKeys = (await redis<string[]>(["KEYS", `${PREFIX}vote:*`])) || [];
+            const ipKeys = (await redis<string[]>(["KEYS", `${PREFIX}ip:*`])) || [];
+            const rateKeys = (await redis<string[]>(["KEYS", `${PREFIX}rate:*`])) || [];
+            const commentKeys = ids.map((id) => `${PREFIX}comment:${id}`);
+            const toDelete = [
+                `${PREFIX}count:ryan`,
+                `${PREFIX}count:skull`,
+                `${PREFIX}comments`,
+                ...voteKeys,
+                ...ipKeys,
+                ...rateKeys,
+                ...commentKeys,
+            ];
+            if (toDelete.length) await redis(["DEL", ...toDelete]);
+        },
     };
 }

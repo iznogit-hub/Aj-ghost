@@ -31,6 +31,9 @@ function noneStore(): TeamStore {
         async listComments() {
             return [];
         },
+        async reset() {
+            return;
+        },
     };
 }
 
