@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Footer from "@/sections/Footer";
 import { JsonLd } from "@/components/pseo/JsonLd";
 import { TeamVsArena } from "@/components/team-vs/TeamVsArena";
+import { TeamVsHero } from "@/components/team-vs/TeamVsHero";
 import {
     AUTHOR_NAME,
     DIGITAL_ASCENT_AMAZON_URL,
@@ -18,7 +19,6 @@ import { siteUrl } from "@/lib/site";
 import {
     TEAM_VS_ASSET,
     TEAM_VS_DESCRIPTION,
-    TEAM_VS_HERO_ALT,
     TEAM_VS_OG_ALT,
     TEAM_VS_PATH,
     TEAM_VS_TITLE,
@@ -101,17 +101,7 @@ export default function TeamRyanVsTeamSkullPage() {
             <JsonLd data={jsonLd} />
             <main>
                 <div className="team-vs-hero">
-                    <picture>
-                        <source media="(max-width: 767px)" srcSet={`${TEAM_VS_ASSET}/vs-hero-mobile.jpg`} />
-                        <source type="image/webp" srcSet={`${TEAM_VS_ASSET}/vs-hero.webp`} />
-                        <img
-                            src={`${TEAM_VS_ASSET}/vs-hero.jpg`}
-                            alt={TEAM_VS_HERO_ALT}
-                            width={1600}
-                            height={900}
-                            fetchPriority="high"
-                        />
-                    </picture>
+                    <TeamVsHero />
                 </div>
                 <TeamVsArena books={books} />
             </main>

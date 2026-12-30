@@ -16,6 +16,7 @@ import {
     type TeamId,
 } from "@/lib/team-vs/constants";
 import type { TeamComment, TeamState } from "@/lib/team-vs/types";
+import { KintsugiCrack } from "@/components/team-vs/KintsugiCrack";
 
 type BookLinks = {
     hunted: string;
@@ -57,7 +58,7 @@ function Fighter({ team }: { team: TeamId }) {
             <img
                 src={`${TEAM_VS_ASSET}/${ryan ? "ryan" : "skull"}.png`}
                 alt={ryan ? RYAN_FIGHTER_ALT : SKULL_FIGHTER_ALT}
-                width={ryan ? 834 : 886}
+                width={940}
                 height={1200}
             />
         </picture>
@@ -187,17 +188,21 @@ export function TeamVsArena({ books }: { books: BookLinks }) {
                 <p className="team-vs-copy">
                     Skull trained Ryan. The promise of salvation was a trap. Now Ryan is the hunter. Sofia and Tony are caught in the crossfire, on neither side.
                 </p>
+                <KintsugiCrack />
             </section>
 
             <section className="team-vs-wrap team-vs-arena" aria-label="Character select">
                 <article className="team-vs-fighter ryan">
-                    <p className="team-vs-kicker" style={{ color: "#18d8f5" }}>
-                        Left fighter
-                    </p>
+                    <div className="team-vs-mark team-vs-side" aria-hidden="true">
+                        R
+                    </div>
+                    <p className="team-vs-kicker team-vs-side">Left side · #TeamRyan</p>
                     <h2 className="team-vs-display" style={{ fontSize: "2.4rem", margin: "0.2rem 0 0.6rem" }}>
                         Ryan Kane
                     </h2>
-                    <Fighter team={TEAM_RYAN} />
+                    <div className="team-vs-portrait">
+                        <Fighter team={TEAM_RYAN} />
+                    </div>
                     <p className="team-vs-copy" style={{ marginTop: "0.8rem" }}>
                         Skull trained Ryan. Ryan is living in his car in Phoenix. He lost seven hours, then woke to calls placed from his own phone. Now he becomes the hunter.
                     </p>
@@ -207,13 +212,14 @@ export function TeamVsArena({ books }: { books: BookLinks }) {
                 </article>
 
                 <div className="team-vs-mid">
+                    <KintsugiCrack vertical />
                     <div className="team-vs-emblem" aria-hidden="true">
                         VS
                     </div>
                     <div className="team-vs-counts" aria-live="polite">
                         <div>
                             <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.85rem" }}>
-                                <span style={{ color: "#18d8f5" }}>#TeamRyan</span>
+                                <span className="team-vs-side" style={{ color: "#e6c04e" }}>#TeamRyan · left</span>
                                 <strong>{state.ryan}</strong>
                             </div>
                             <div className="team-vs-bar ryan" aria-hidden="true">
@@ -222,7 +228,7 @@ export function TeamVsArena({ books }: { books: BookLinks }) {
                         </div>
                         <div>
                             <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.85rem" }}>
-                                <span style={{ color: "#ff3d9a" }}>#TeamSkull</span>
+                                <span className="team-vs-side" style={{ color: "#f0d889" }}>#TeamSkull · right</span>
                                 <strong>{state.skull}</strong>
                             </div>
                             <div className="team-vs-bar skull" aria-hidden="true">
@@ -236,13 +242,16 @@ export function TeamVsArena({ books }: { books: BookLinks }) {
                 </div>
 
                 <article className="team-vs-fighter skull">
-                    <p className="team-vs-kicker" style={{ color: "#ff3d9a" }}>
-                        Right fighter
-                    </p>
+                    <div className="team-vs-mark team-vs-side" aria-hidden="true">
+                        S
+                    </div>
+                    <p className="team-vs-kicker team-vs-side">Right side · #TeamSkull</p>
                     <h2 className="team-vs-display" style={{ fontSize: "2.4rem", margin: "0.2rem 0 0.6rem" }}>
                         Skull
                     </h2>
-                    <Fighter team={TEAM_SKULL} />
+                    <div className="team-vs-portrait">
+                        <Fighter team={TEAM_SKULL} />
+                    </div>
                     <p className="team-vs-copy" style={{ marginTop: "0.8rem" }}>
                         Skull is a nickname, not a name. He is the man in the gray suit. He pulled Ryan back with a promise of salvation. It was a trap. Skull trained Ryan.
                     </p>
@@ -252,7 +261,11 @@ export function TeamVsArena({ books }: { books: BookLinks }) {
                 </article>
             </section>
 
-            <section className="team-vs-wrap" style={{ marginTop: "1.5rem" }}>
+            <div className="team-vs-wrap">
+                <KintsugiCrack />
+            </div>
+
+            <section className="team-vs-wrap" style={{ marginTop: "0.4rem" }}>
                 <div className="team-vs-panel">
                     <p className="team-vs-kicker">Caught in the crossfire</p>
                     <h2 className="team-vs-display" style={{ fontSize: "2rem", margin: "0.3rem 0" }}>
@@ -322,7 +335,7 @@ export function TeamVsArena({ books }: { books: BookLinks }) {
                             />
                         </label>
                         {error ? (
-                            <p className="team-vs-copy" role="alert" style={{ color: "#ff3d9a", margin: 0 }}>
+                            <p className="team-vs-copy team-vs-error" role="alert">
                                 {error}
                             </p>
                         ) : null}

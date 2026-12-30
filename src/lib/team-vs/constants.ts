@@ -12,10 +12,10 @@ export const TEAM_VS_OG_ALT =
 export const TEAM_VS_HERO_ALT = TEAM_VS_OG_ALT;
 
 export const RYAN_FIGHTER_ALT =
-    "Illustrated cutout of Ryan Kane, a rugged man in a dark leather jacket with wrapped fists raised in a fighting stance and a wry smirk.";
+    "Hand-painted close-up portrait of Ryan Kane, rugged, with dark tousled hair, stubble, a wry smirk and a black leather jacket, looking right.";
 
 export const SKULL_FIGHTER_ALT =
-    "Illustrated skull mascot in a gray three-piece suit, grinning and beckoning with a bony hand.";
+    "Hand-painted close-up of the Skull mascot in a gray suit with glowing eyes, looking left.";
 
 export const TEAM_RYAN = "ryan" as const;
 export const TEAM_SKULL = "skull" as const;

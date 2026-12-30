@@ -63,7 +63,7 @@ export function TeamVsAdmin() {
                 </button>
             </form>
             {error ? (
-                <p className="team-vs-copy" role="alert" style={{ color: "#ff3d9a" }}>
+                <p className="team-vs-copy team-vs-error" role="alert">
                     {error}
                 </p>
             ) : null}
