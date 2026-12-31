@@ -18,6 +18,8 @@ import { VelvetFracturePost, VELVET_FRACTURE_POST_SLUG } from "@/components/pseo
 import { VELVET_OG_ALT, VELVET_OG_IMAGE } from "@/components/pseo/velvet-fracture";
 import { WinterPost, WINTER_POST_SLUG } from "@/components/pseo/WinterPost";
 import { WINTER_OG_ALT } from "@/components/pseo/winter-snow";
+import { TeamVsPost, TEAM_VS_POST_SLUG } from "@/components/pseo/TeamVsPost";
+import { TEAM_VS_OG_ALT, TEAM_VS_OG_IMAGE } from "@/lib/team-vs/constants";
 import { AUTHOR_NAME } from "@/lib/books";
 import { getPost, publishedPosts, relatedPosts } from "@/lib/content/load";
 import { PREVIEW_HELD_STATUS } from "@/lib/content/preview-hold";
@@ -38,6 +40,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     const silentNights = post.slug === SILENT_NIGHTS_POST_SLUG;
     const velvetFracture = post.slug === VELVET_FRACTURE_POST_SLUG;
     const christmasArc = post.slug === CHRISTMAS_ARC_POST_SLUG;
+    const teamVs = post.slug === TEAM_VS_POST_SLUG;
     const image = post.ogImage
         ? [winter
             ? { url: post.ogImage, width: 1200, height: 675, alt: WINTER_OG_ALT }
@@ -47,7 +50,9 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
                     ? { url: VELVET_OG_IMAGE, width: 1200, height: 630, alt: VELVET_OG_ALT }
                     : christmasArc
                         ? { url: CHRISTMAS_ARC_OG_IMAGE, width: 1200, height: 630, alt: CHRISTMAS_ARC_OG_ALT }
-                        : { url: post.ogImage }]
+                        : teamVs
+                            ? { url: TEAM_VS_OG_IMAGE, width: 1200, height: 630, alt: TEAM_VS_OG_ALT }
+                            : { url: post.ogImage }]
         : undefined;
     return {
         title: post.title,
@@ -86,6 +91,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
     if (post.slug === SILENT_NIGHTS_POST_SLUG) return <SilentNightsPost post={post} />;
     if (post.slug === VELVET_FRACTURE_POST_SLUG) return <VelvetFracturePost post={post} />;
     if (post.slug === CHRISTMAS_ARC_POST_SLUG) return <ChristmasArcPost post={post} />;
+    if (post.slug === TEAM_VS_POST_SLUG) return <TeamVsPost post={post} />;
     const held = post.status === PREVIEW_HELD_STATUS;
     const related = relatedPosts(post);
 

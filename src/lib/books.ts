@@ -51,6 +51,8 @@ export const SILENT_NIGHTS_UTM_CAMPAIGN = "silent_nights_own_books";
 export const VELVET_FRACTURE_UTM_CAMPAIGN = "velvet_fracture_own_books";
 /** Digital Ascent Christmas ARC pages. Same UTM shape, own campaign, own-book Amazon links only. */
 export const CHRISTMAS_ARC_UTM_CAMPAIGN = "da_christmas_arc_dec27";
+/** Team Ryan vs Team Skull companion essay. Same UTM shape, own campaign, own-book Amazon links only. */
+export const TEAM_VS_UTM_CAMPAIGN = "team_ryan_vs_skull_dec31";
 export const DIGITAL_ASCENT_LAUNCH_LANDING_URL =
     "https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=landing&utm_campaign=dec15_da_launch";
 export const DIGITAL_ASCENT_LAUNCH_BLOG_URL =
@@ -201,6 +203,15 @@ export function isVelvetFractureTrackedUrl(url: string, productUrl: string, medi
  */
 export function isChristmasArcTrackedUrl(url: string, productUrl: string, medium: "landing" | "blog"): boolean {
     return isCampaignTrackedUrl(url, productUrl, medium, CHRISTMAS_ARC_UTM_CAMPAIGN);
+}
+
+/**
+ * Amazon product link for the Team Ryan vs Team Skull companion essay.
+ * Campaign is team_ryan_vs_skull_dec31. Medium is landing or blog.
+ * Any other query parameter fails.
+ */
+export function isTeamVsTrackedUrl(url: string, productUrl: string, medium: "landing" | "blog"): boolean {
+    return isCampaignTrackedUrl(url, productUrl, medium, TEAM_VS_UTM_CAMPAIGN);
 }
 
 function isCampaignTrackedUrl(url: string, productUrl: string, medium: "landing" | "blog", campaign: string): boolean {

@@ -19,10 +19,12 @@ import {
     isLaunchTrackedUrl,
     isChristmasArcTrackedUrl,
     isSilentNightsTrackedUrl,
+    isTeamVsTrackedUrl,
     isVelvetFractureTrackedUrl,
     isWinterTrackedUrl,
     CHRISTMAS_ARC_UTM_CAMPAIGN,
     SILENT_NIGHTS_UTM_CAMPAIGN,
+    TEAM_VS_UTM_CAMPAIGN,
     VELVET_FRACTURE_UTM_CAMPAIGN,
     WINTER_UTM_CAMPAIGN,
 } from "@/lib/books";
@@ -833,6 +835,69 @@ check("comment filter rejects links", !filterCommentInput("Ada", "Read this at h
 check("comment filter rejects profanity", !filterCommentInput("Ada", "this is shit writing here", "").ok);
 check("comment filter accepts a clean note", filterCommentInput("Ada", "Ryan is the hunter now.", "").ok);
 check("comment filter rejects the honeypot", !filterCommentInput("Ada", "Ryan is the hunter now.", "http://bot").ok);
+
+const TEAM_VS_DA_BLOG = `https://www.amazon.com/dp/B0HVLDBPVS?utm_source=ajghost_site&utm_medium=blog&utm_campaign=${TEAM_VS_UTM_CAMPAIGN}`;
+check("team vs blog url is tracked for its own pages", isTeamVsTrackedUrl(TEAM_VS_DA_BLOG, DIGITAL_ASCENT_AMAZON_URL, "blog"));
+check("team vs blog medium is not a landing url", !isTeamVsTrackedUrl(TEAM_VS_DA_BLOG, DIGITAL_ASCENT_AMAZON_URL, "landing"));
+check("team vs campaign is not a christmas arc url", !isChristmasArcTrackedUrl(TEAM_VS_DA_BLOG, DIGITAL_ASCENT_AMAZON_URL, "blog"));
+
+const teamVsPost = real.posts.find((post) => post.slug === "team-ryan-vs-team-skull");
+check("team vs essay is BL-P16", teamVsPost?.id === "BL-P16" && teamVsPost.route === "/blog/team-ryan-vs-team-skull/" && teamVsPost.status === "published");
+check("team vs essay uses Dec 30 midnight", teamVsPost?.publishDate === "2026-12-30" && teamVsPost.publishAt === "2026-12-30T00:00:00Z");
+check("team vs essay is live at midnight", !!teamVsPost && isLive(teamVsPost, new Date("2026-12-30T00:00:00Z")));
+check("team vs essay stays offline a second earlier", !!teamVsPost && !isLive(teamVsPost, new Date("2026-12-29T23:59:59Z")));
+check("team vs essay stays in range", !!teamVsPost && teamVsPost.wordCount >= 500 && teamVsPost.wordCount <= 800);
+check("team vs essay CTA is Choose your side", teamVsPost?.cta.text === "Choose your side" && teamVsPost.cta.url === "/team-ryan-vs-team-skull/");
+check("team vs essay og image is the supplied art", teamVsPost?.ogImage === "/team-ryan-vs-skull/og.jpg");
+const dec30 = publicPaths(real, new Date("2026-12-30T00:05:00Z")).map((item) => item.path);
+check("sitemap includes the team vs landing and essay", dec30.includes("/team-ryan-vs-team-skull/") && dec30.includes("/blog/team-ryan-vs-team-skull/"));
+check("Dec 29 sitemap omits the team vs essay", !publicPaths(real, new Date("2026-12-29T23:00:00Z")).some((item) => item.path === "/blog/team-ryan-vs-team-skull/"));
+const teamVsBlogFiles = [
+    path.join(repo, "content/blog/team-ryan-vs-team-skull.mdx"),
+    path.join(repo, "src/components/pseo/TeamVsPost.tsx"),
+    path.join(repo, "src/app/blog/[slug]/page.tsx"),
+    path.join(repo, "src/app/blog/[slug]/opengraph-image.tsx"),
+].map((file) => fs.readFileSync(file, "utf8"));
+const teamVsBlogText = teamVsBlogFiles.join("\n");
+for (const needle of [
+    "bookfunnel.com",
+    "booksprout.co",
+    "ryan-kane-series-reading-order",
+    "coming soon",
+    "Coming soon",
+    "I'M IN",
+    "I'm in",
+    "free download",
+    "Book One",
+    "Book 1",
+    "veteran",
+    "military",
+    "Afghanistan",
+    "Kandahar",
+    "Dana Fischer",
+    "FBI",
+    "Instagram",
+    "Reddit",
+    "Grok",
+    "Nazarick",
+    "Netherfiend",
+    "Swytch",
+    "investigations/case-01-seventy-two-hours",
+    "blog/case-01-seventy-two-hours",
+]) {
+    check(`team vs blog copy omits ${JSON.stringify(needle)}`, !teamVsBlogText.includes(needle));
+}
+check("team vs blog keeps the HUNTED free copy line", teamVsBlogText.includes("Want your free copy? Like, subscribe, share, and message us FREE COPY."));
+check("team vs blog keeps Digital Ascent out now", /out now/i.test(teamVsBlogText));
+check("team vs blog keeps the three Amazon ASINs", ["B0HVLDBPVS", "B0H9V75G1M", "B0H9SXX81F"].every((asin) => teamVsBlogText.includes(asin)));
+check("team vs blog keeps the Dec 31 campaign UTMs", teamVsBlogText.includes("utm_medium=blog") && teamVsBlogText.includes("utm_campaign=team_ryan_vs_skull_dec31"));
+check("team vs blog keeps untracked review links", ["asin=B0H9V75G1M", "asin=B0H9SXX81F", "asin=B0HVLDBPVS"].every((asin) => teamVsBlogText.includes(`https://www.amazon.com/review/create-review?${asin}`)));
+check("team vs blog repeats Choose your side", (teamVsBlogText.split("](/team-ryan-vs-team-skull/)").length - 1) >= 2 && teamVsBlogText.includes("Choose your side"));
+check("team vs blog names Claire, Sofia and Tony", ["Claire", "Sofia", "Tony"].every((name) => teamVsBlogText.includes(name)));
+check("team vs blog uses the landing art", ["vs-hero.jpg", "vs-hero.webp", "vs-hero-mobile.jpg", "ryan.png", "ryan.webp", "skull.png", "skull.webp", "og.jpg"].every((name) => teamVsBlogText.includes(name) && fs.existsSync(path.join(repo, "public/team-ryan-vs-skull", name))));
+check("team vs blog fonts stay local", /from ["']next\/font\/local["']/.test(fs.readFileSync(path.join(repo, "src/app/team-ryan-vs-team-skull/fonts.ts"), "utf8")) && !/from ["']next\/font\/google["']/.test(fs.readFileSync(path.join(repo, "src/components/pseo/TeamVsPost.tsx"), "utf8")));
+check("team vs blog renderer uses the custom post", fs.readFileSync(path.join(repo, "src/app/blog/[slug]/page.tsx"), "utf8").includes("TEAM_VS_POST_SLUG"));
+check("team vs pages hide the BookFunnel giveaway", fs.readFileSync(path.join(repo, "src/components/pseo/PageShell.tsx"), "utf8").includes("tone === \"teamvs\""));
 check("case 01 uses the three Amazon constants", ["DIGITAL_ASCENT_AMAZON_URL", "HUNTED_AMAZON_URL", "FRACTURED_GROUND_KINDLE_URL"].every((name) => caseText.includes(name)));
 check("case 01 Amazon targets", DIGITAL_ASCENT_AMAZON_URL.endsWith("B0HVLDBPVS") && HUNTED_AMAZON_URL.endsWith("B0H9V75G1M") && FRACTURED_GROUND_KINDLE_URL.endsWith("B0H9SXX81F"));
 check("case 01 drop cap is the letter I", caseText.includes('className="dropcap">I</span>') && !caseText.includes("::first-letter"));
